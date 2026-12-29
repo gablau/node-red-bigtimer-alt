@@ -152,9 +152,9 @@ npm test
 | `node --test test/core.test.js test/sun.test.js test/i18n.test.js` | the logic alone, with the date passed in by hand; the sun and moon times; the translations (same entries in every language, no key missing) |
 | `node test/parity.js [scenarios] [seed]` | random scenarios on the original node and on the new one: outputs and status must be identical, instant by instant |
 
-`parity.js` makes two comparisons per scenario. In the first the new node runs in `legacy` mode (`legacy: true` in the configuration, not available in the editor), which turns off the fixes and uses `suncalc` 1: it must match the original in every case. In the second it runs normally, on scenarios with all days active, fixed times and no override commands: the fixes must change nothing else.
+`parity.js` makes two comparisons per scenario. In the first the new node runs in `legacy` mode (`legacy: true` in the configuration, not available in the editor), which turns off the fixes and asks for the sun times the way the original does: it must match the original in every case. In the second it runs normally, on scenarios with all days active, fixed times and no override commands: the fixes must change nothing else.
 
-`suncalc` 1 is installed only for the tests, under the name `suncalc-v1`.
+The tests need no other package than `suncalc` 2. The original node was written for `suncalc` 1: in the tests it gets `suncalc` 2 through the adapter `test/suncalc-as-v1.js`, so the comparison is about the logic of the node, not about the two versions of the library.
 
 ### Node-RED scorecard
 
@@ -176,7 +176,8 @@ It checks the requirements of the [Flow Library](https://nodered.org/blog/2022/0
 | `locales/<language>/` | texts of the editor and error messages (`bigtimer-alt.json`), help (`bigtimer-alt.html`) |
 | `examples/` | example flows |
 | `test/legacy/` | the original node, used as the reference by the tests |
+| `test/suncalc-as-v1.js` | lets the original node, written for `suncalc` 1, run on `suncalc` 2 |
 
 ## Licence
 
-MIT, like the original. Logic and commands derive from bigtimer, © Peter Scargill.
+MIT, like the original. © 2026 Gabriele Lauricella. Logic and commands derive from bigtimer, © Peter Scargill.

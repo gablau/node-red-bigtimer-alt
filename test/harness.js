@@ -5,14 +5,31 @@ process.env.TZ = process.env.TZ || 'Europe/Rome';
 const EE = require('events');
 const path = require('path');
 
-// The original bigtimer keeps its own library: require('suncalc') from the files
-// in test/legacy resolves to suncalc 1, installed as "suncalc-v1".
+// The original bigtimer was written for suncalc 1: require('suncalc') from the files
+// in test/legacy gets suncalc 2 behind the small adapter in suncalc-as-v1.js.
 const Module = require('module');
 const resolveFilename = Module._resolveFilename;
 Module._resolveFilename = function (request, parent, ...rest) {
-  if (request === 'suncalc' && parent && /[\\/]test[\\/]legacy[\\/]/.test(parent.filename || '')) request = 'suncalc-v1';
+  if (request === 'suncalc' && parent && /[\\/]test[\\/]legacy[\\/]/.test(parent.filename || '')) request = path.join(__dirname, 'suncalc-as-v1.js');
   return resolveFilename.call(this, request, parent, ...rest);
 };
+
+// suncalc 2 takes long over the moon times, and the nodes under comparison ask for
+// them at every simulated minute with the same arguments: a question already
+// answered is not worked out again. Arguments of a different type (45 and "45")
+// count as different questions, so that a difference there cannot go unnoticed.
+const SunCalc = require('suncalc');
+for (const name of ['getTimes', 'getMoonTimes']) {
+  const compute = SunCalc[name], answers = new Map();
+  SunCalc[name] = function (date, ...rest) {
+    const key = date.getTime() + rest.map(v => '|' + typeof v + ' ' + v).join('');
+    if (!answers.has(key)) {
+      if (answers.size >= 20000) answers.clear();
+      answers.set(key, compute(date, ...rest));
+    }
+    return answers.get(key);
+  };
+}
 
 const RealDate = Date;
 let T = 0;                 // now, in ms

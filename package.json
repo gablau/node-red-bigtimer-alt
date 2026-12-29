@@ -4,7 +4,7 @@
   "private": true,
   "description": "Node-RED timer node: on/off times, weekdays, months, special days, sunrise and sunset, manual overrides. A drop-in rewrite of bigtimer, type bigtimer-alt.",
   "license": "MIT",
-  "author": "gablau",
+  "author": "Gabriele Lauricella <gab.lau@gmail.com> (https://github.com/gablau)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gablau/node-red-bigtimer-alt.git"
@@ -27,9 +27,6 @@
   },
   "dependencies": {
     "suncalc": "^2.1.4"
-  },
-  "devDependencies": {
-    "suncalc-v1": "npm:suncalc@1.9.0"
   },
   "engines": {
     "node": ">=18"

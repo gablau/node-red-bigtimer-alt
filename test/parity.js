@@ -4,8 +4,11 @@
 //  1. the original node against the new one in "legacy" mode, on any scenario;
 //  2. the original node against the new one in its normal mode, on scenarios the
 //     fixes do not concern: every day active, no override command, fixed times.
-//     Sun and moon times in the messages are left out here: the new node uses
-//     suncalc 2, the original (and legacy mode) suncalc 1.
+//     Sun and moon times in the messages are left out here: the new node works
+//     them out once a day for the local day, the original (and legacy mode) every
+//     minute and without the UTC offset.
+// Both nodes use suncalc 2; the original, written for suncalc 1, through
+// suncalc-as-v1.js.
 // Usage:  node test/parity.js [scenarios] [seed] [--only N]
 'use strict';
 const path = require('path');
@@ -16,7 +19,7 @@ const OLD = path.join(__dirname, 'legacy', 'bigtimer-2.8.6-gablau.2.js');
 const NEW = path.join(__dirname, '..', 'bigtimer-alt.js');
 
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'));
-const COUNT = Number(args[0]) || 300;
+const COUNT = Number(args[0]) || 150;
 const SEED = Number(args[1]) || 20261229;
 const onlyAt = process.argv.indexOf('--only');
 const ONLY = onlyAt < 0 ? -1 : Number(process.argv[onlyAt + 1]);

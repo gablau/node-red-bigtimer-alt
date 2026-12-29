@@ -1,4 +1,4 @@
-// Sun and moon times: suncalc 2 in the node, suncalc 1 only for comparison.
+// Sun and moon times.
 'use strict';
 process.env.TZ = 'Europe/Rome';
 const test = require('node:test');
@@ -38,16 +38,18 @@ test('the times are worked out again only when the day or the place changes', ()
   assert.notStrictEqual(sun(at(5, 2, 9), 51, -1), b);
 });
 
-test('compared with suncalc 1 the sun times move by a few minutes', () => {
+test('called as the original does, the times are those of the day before in the first hours of the night', () => {
   const legacy = createLegacySun();
-  let max = 0, sum = 0, n = 0;
+  const pick = s => SUN.map(k => s[k]);
+  // at midday the two ways agree, all year round
   for (let day = 1; day <= 365; day++) {
-    const now = new Date(2026, 0, day, 12, 0, 0);
-    const a = legacy(now, 45, 9), b = createSun()(now, 45, 9);
-    for (const k of SUN) { max = Math.max(max, Math.abs(a[k] - b[k])); sum += b[k] - a[k]; n++; }
+    const noon = new Date(2026, 0, day, 12, 0, 0);
+    assert.deepStrictEqual(pick(legacy(noon, 45, 9)), pick(createSun()(noon, 45, 9)));
   }
-  assert.ok(max <= 5, 'largest difference ' + max + ' minutes');
-  assert.ok(sum / n < 0 && sum / n > -2, 'mean difference ' + (sum / n).toFixed(2) + ' minutes');
+  // half past midnight in April: the original still has yesterday's times
+  const night = legacy(at(3, 15, 0, 30), 45, 9);
+  assert.deepStrictEqual(pick(night), pick(createSun()(at(3, 14, 12), 45, 9)));
+  assert.notDeepStrictEqual(pick(night), pick(createSun()(at(3, 15, 0, 30), 45, 9)));
 });
 
 test('no error where the sun does not set, or with invalid coordinates', () => {
