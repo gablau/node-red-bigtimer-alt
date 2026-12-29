@@ -104,7 +104,8 @@
     <dd>the opposite of the current state, temporary in the same way</dd>
     <dt>manual</dt>
     <dd>the schedule is ignored and the output stays as it is until <code>auto</code>.
-      <code>manual on</code> and <code>manual off</code> also set the state.</dd>
+      <code>manual on</code> and <code>manual off</code> also set the state, except while a
+      temporary on, off or toggle is active: then the state stays as it is.</dd>
     <dt>auto, default</dt>
     <dd>back to the schedule. Ends <code>on</code>, <code>off</code>, <code>manual</code>,
       <code>stop</code>, <code>quiet</code> and <code>timer</code>; time and day overrides stay.</dd>

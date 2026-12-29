@@ -26,7 +26,7 @@ npm install @gablau/bigtimer-alt
 
 and then restart Node-RED.
 
-The node appears in the palette as **Big Timer Alt**, under `advanced-input`. It needs Node-RED 3 or later and Node.js 18 or later.
+The node appears in the palette as **Big Timer Alt**, under `advanced-input`. It needs Node-RED 3 or later and Node.js 18 or later; it is tested with Node-RED 3.0 on Node.js 18 and with Node-RED 3.1 and 5.0 on Node.js 24.
 
 ## Examples
 
@@ -88,7 +88,7 @@ Send them as text in `msg.payload`, in upper or lower case. Except for `quiet` a
 | `off` or `0` | switches off at once, temporary in the same way |
 | `toggle` | inverts the current state, temporary in the same way |
 | `manual` | ignores the schedule and leaves the output as it is, until `auto` |
-| `manual on`, `manual off` | like `manual`, but also sets the state |
+| `manual on`, `manual off` | like `manual`, but also sets the state. After a temporary `on`, `off` or `toggle` that is still active the state is not changed: send `auto` first |
 | `auto` or `default` | goes back to the schedule. Cancels `on`, `off`, `manual`, `stop`, `quiet` and `timer`; the overrides of times and days stay |
 | `stop` | switches off at once and stays off until `auto`. No more texts on output 3 |
 | `quiet` | the schedule goes on, but with no texts on output 3 and no repeats, until `auto` |
@@ -141,6 +141,7 @@ msg.payload = { command: "schedule", on: "6:50", off: "7:10", days: ["mon", "wed
 - With a Timeout of 1 minute the `on` and `off` commands are cancelled at once.
 - The first check happens 2 seconds after startup and then every 60 seconds: the switch-on can come up to 59 seconds after the set time.
 - `manual` without `on`/`off` freezes the state it finds, so when given inside an active period it leaves the output on.
+- `manual on` and `manual off` do not change the state while a temporary `on`, `off` or `toggle` is active: `off` followed by `manual on` stays off.
 - In the lists of days of the month, "last" means that the day falls in the same block of 7 days as the last day of the month (from the 29th, or from the 22nd in a 28-day February).
 
 ## What changes from bigtimer

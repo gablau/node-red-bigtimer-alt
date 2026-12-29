@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-30
 
 First release. A rewrite of the `bigtimer` node (node-red-contrib-bigtimer 2.8.6, plus `weekdays_override` and the OFF on `stop`/`quiet`): the node type is `bigtimer-alt`, it saves the same fields, accepts the same commands and has the same three outputs, so an existing node keeps working when its type is changed.
 
