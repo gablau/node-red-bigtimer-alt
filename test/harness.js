@@ -1,12 +1,12 @@
-// Banco di prova: orologio finto, timer finti e un RED minimo.
-// Fa girare sia il vecchio bigtimer sia il nuovo senza Node-RED e senza attese.
+// Test bench: a fake clock, fake timers and a minimal RED.
+// Runs both the original bigtimer and the new node without Node-RED and without waiting.
 'use strict';
 process.env.TZ = process.env.TZ || 'Europe/Rome';
 const EE = require('events');
 const path = require('path');
 
-// Il bigtimer originale gira con la sua libreria: require('suncalc') dai file in
-// test/legacy porta a suncalc 1, installata come "suncalc-v1".
+// The original bigtimer keeps its own library: require('suncalc') from the files
+// in test/legacy resolves to suncalc 1, installed as "suncalc-v1".
 const Module = require('module');
 const resolveFilename = Module._resolveFilename;
 Module._resolveFilename = function (request, parent, ...rest) {
@@ -15,7 +15,7 @@ Module._resolveFilename = function (request, parent, ...rest) {
 };
 
 const RealDate = Date;
-let T = 0;                 // adesso, in ms
+let T = 0;                 // now, in ms
 let nextId = 1;
 let timers = new Map();    // id -> { due, every, fn, args }
 
@@ -36,7 +36,7 @@ global.setTimeout = (fn, ms, ...args) => addTimer(fn, ms, false, args);
 global.setInterval = (fn, ms, ...args) => addTimer(fn, ms, true, args);
 global.clearTimeout = global.clearInterval = id => { timers.delete(id); };
 
-// Porta l'orologio a `t`, eseguendo in ordine i timer scaduti.
+// Moves the clock to `t`, running the timers that are due, in order.
 function advanceTo(t) {
   for (;;) {
     let id = 0, tm = null;
@@ -52,7 +52,7 @@ function advanceTo(t) {
 function reset(t) { T = +t; timers = new Map(); nextId = 1; }
 function now() { return T; }
 
-// Generatore casuale ripetibile, da assegnare a Math.random.
+// Repeatable random generator, to be assigned to Math.random.
 function rng(seed) {
   let a = seed >>> 0;
   return () => {
@@ -85,7 +85,7 @@ function load(file) {
   return cache.get(file);
 }
 
-// Crea un nodo. node.trace raccoglie send e status con l'istante finto.
+// Creates a node. node.trace collects sends and statuses with the fake time.
 function create(file, cfg) {
   const Ctor = load(file);
   const node = Object.create(Ctor.prototype);
@@ -95,7 +95,7 @@ function create(file, cfg) {
   return node;
 }
 
-// Esegue uno scenario: events = [{ at: ms dall'inizio, payload }], in ordine di tempo.
+// Plays a scenario: events = [{ at: ms from the start, payload }], sorted by time.
 function play(file, cfg, start, durationMs, events, seed) {
   const realRandom = Math.random;
   Math.random = rng(seed === undefined ? 1 : seed);

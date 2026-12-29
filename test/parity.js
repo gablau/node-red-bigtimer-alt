@@ -1,12 +1,12 @@
-// Confronto automatico col bigtimer originale.
-// Genera scenari casuali (configurazione, data di avvio, comandi) e pretende che
-// uscite e status siano identici, istante per istante, in due confronti:
-//  1. vecchio nodo contro il nuovo in modalità "legacy", su qualsiasi scenario;
-//  2. vecchio nodo contro il nuovo normale, sugli scenari che le correzioni non
-//     riguardano: tutti i giorni attivi, nessun comando di override, orari fissi.
-//     Qui gli orari di sole e luna nei messaggi non si confrontano: il nuovo nodo
-//     usa suncalc 2, l'originale (e la modalità legacy) suncalc 1.
-// Uso:  node test/parity.js [numero scenari] [seme] [--only N]
+// Automatic comparison with the original bigtimer.
+// Generates random scenarios (configuration, start date, commands) and requires
+// outputs and status to be identical, instant by instant, in two comparisons:
+//  1. the original node against the new one in "legacy" mode, on any scenario;
+//  2. the original node against the new one in its normal mode, on scenarios the
+//     fixes do not concern: every day active, no override command, fixed times.
+//     Sun and moon times in the messages are left out here: the new node uses
+//     suncalc 2, the original (and legacy mode) suncalc 1.
+// Usage:  node test/parity.js [scenarios] [seed] [--only N]
 'use strict';
 const path = require('path');
 const assert = require('assert');
@@ -32,14 +32,14 @@ function scenario(seed) {
   const chance = p => r() < p;
   const maybeStr = v => chance(0.5) ? String(v) : v;
 
-  // Avvio: una data qualsiasi, spesso vicino ai cambi d'ora o a fine mese.
+  // Start: any date, often close to a clock change or to the end of a month.
   const anchors = [[2026, 2, 28], [2026, 9, 24], [2027, 2, 27], [2026, 11, 30], [2026, 1, 27], [2028, 1, 28]];
   let start;
   if (chance(0.3)) { const a = pick(anchors); start = new H.RealDate(a[0], a[1], a[2], int(0, 23), int(0, 59), int(0, 59), int(0, 999)); }
   else start = new H.RealDate(2026, int(0, 23), int(1, 28), int(0, 23), int(0, 59), int(0, 59), int(0, 999));
   const durMin = pick([90, 240, 1500, 1500, 3000, 4400]);
   const mid = start.getHours() * 60 + start.getMinutes();
-  const near = () => (mid + int(-30, 240) + 1440) % 1440;   // orari che cadono dentro lo scenario
+  const near = () => (mid + int(-30, 240) + 1440) % 1440;   // times that fall inside the scenario
   const timeVal = end => {
     const x = r();
     if (x < 0.45) return near();
@@ -53,9 +53,9 @@ function scenario(seed) {
   const dateNear = () => { const d = new H.RealDate(+start + int(-1, 3) * 86400000); return [d.getDate(), d.getMonth() + 1]; };
 
   const cfg = {
-    name: pick(['Big Timer', 'Irrigazione', '']), outtopic: pick(['', 'cmnd/x/power1']),
+    name: pick(['Big Timer', 'Irrigation', '']), outtopic: pick(['', 'cmnd/x/power1']),
     outpayload1: pick(['1', '1', 'ON', 'true', '']), outpayload2: pick(['0', '0', 'OFF', '', '']),
-    outtext1: pick(['', 'AVVIO']), outtext2: pick(['', 'FINE']),
+    outtext1: pick(['', 'STARTED']), outtext2: pick(['', 'ENDED']),
     lat: maybeStr(pick([45, 51.025, -33.9, 0, 69.6, 78.2])), lon: maybeStr(pick([9, -1.4, 151.2, 0, 18.9])),
     starttime: maybeStr(timeVal(false)), endtime: maybeStr(timeVal(true)),
     startoff: maybeStr(offset()), endoff: maybeStr(offset()),
@@ -68,7 +68,7 @@ function scenario(seed) {
   for (const k of MONTHS) cfg[k] = chance(0.9);
   if (chance(0.1)) for (const k of DAYS) cfg[k] = false;
 
-  const oldFlow = chance(0.3);   // nodo salvato da una versione vecchia: mancano i campi più recenti
+  const oldFlow = chance(0.3);   // node saved by an old version: the newer fields are missing
   if (!oldFlow) {
     const second = chance(0.35);
     cfg.starttime2 = second ? maybeStr(timeVal(false)) : 0;
@@ -98,7 +98,7 @@ function scenario(seed) {
     () => 'on_override ' + timeArg(), () => 'off_override ' + timeArg(),
     () => pick(['on_override', 'off_override', 'on_offset_override', 'off_offset_override', 'weekdays_override', 'geo_override']),
     () => pick(['on_offset_override ', 'off_offset_override ']) + pick([String(int(-30, 30)), '0:' + int(1, 40), '']),
-    () => 'weekdays_override ' + pick([dayList(), dayList(), '', dayList() + ' ', 'lun mar', 'MON  tue']),
+    () => 'weekdays_override ' + pick([dayList(), dayList(), '', dayList() + ' ', 'foo bar', 'MON  tue']),
     () => pick(['timer ', 'timeoff ']) + pick(['5', '90', '2 m', '3 mins', '0', '', 'x', '1 s']),
     () => 'away' + pick(['', ' 5', ' 30', ' 2 hrs', ' 1 days', ' 3 x', ' 0']),
     () => 'geo_override' + pick(['', ' 9 45', ' -1.4 51', ' x y', ' 9']),
@@ -116,12 +116,12 @@ function scenario(seed) {
   return { cfg, start, durMs: durMin * 60000, events };
 }
 
-// Lo stesso scenario senza ciò che le correzioni cambiano apposta.
+// The same scenario without what the fixes change on purpose.
 function untouchedByFixes(sc) {
   const cfg = { ...sc.cfg, odd: false, even: false };
   for (const k of [...DAYS, ...MONTHS]) cfg[k] = true;
   for (const k of Object.keys(cfg)) if (/^x?(day|month|d|w)\d+$/.test(k)) cfg[k] = 0;
-  for (const k of ['starttime', 'endtime', 'starttime2', 'endtime2']) {   // alba, tramonto... diventano orari fissi
+  for (const k of ['starttime', 'endtime', 'starttime2', 'endtime2']) {   // dawn, sunset... become fixed times
     const v = Number(cfg[k]);
     if (v >= 5000 && v <= 5008) cfg[k] = 300 + (v - 5000) * 100;
   }
@@ -150,14 +150,14 @@ function compare(i, label, sc, newCfg, prepare) {
   const d = firstDifference(a, b);
   if (d) {
     failed++;
-    console.log(`KO   scenario ${i}, ${label} (node test/parity.js ${COUNT} ${SEED} --only ${i})`);
+    console.log(`FAIL  scenario ${i}, ${label} (node test/parity.js ${COUNT} ${SEED} --only ${i})`);
     if (failed <= 3 || ONLY >= 0) {
       const when = new H.RealDate((d.old || d.new).t);
-      console.log('  avvio', sc.start.toString(), '- differenza a', when.toString(), 'voce', d.index);
-      console.log('  config ', JSON.stringify(sc.cfg));
-      console.log('  comandi', JSON.stringify(sc.events.filter(e => e.at <= (d.old || d.new).t - sc.start)));
-      console.log('  vecchio', JSON.stringify(d.old));
-      console.log('  nuovo  ', JSON.stringify(d.new));
+      console.log('  start', sc.start.toString(), '- first difference at', when.toString(), 'entry', d.index);
+      console.log('  config  ', JSON.stringify(sc.cfg));
+      console.log('  commands', JSON.stringify(sc.events.filter(e => e.at <= (d.old || d.new).t - sc.start)));
+      console.log('  original', JSON.stringify(d.old));
+      console.log('  new     ', JSON.stringify(d.new));
     }
   }
 }
@@ -166,9 +166,9 @@ for (let i = 0; i < COUNT; i++) {
   const sc = scenario(SEED + i);
   compare(i, 'legacy', sc, { ...sc.cfg, legacy: true }, t => t);
   const plain = untouchedByFixes(sc);
-  compare(i, 'senza override', plain, plain.cfg, withoutSunTimes);
+  compare(i, 'no overrides', plain, plain.cfg, withoutSunTimes);
 }
 console.log(failed
-  ? `\n${failed} scenari diversi su ${COUNT}`
-  : `Parità col bigtimer originale: ${ONLY >= 0 ? 1 : COUNT} scenari, due confronti ciascuno, tutti identici (${sends} messaggi sull'uscita 1, ${ons} ON)`);
+  ? `\n${failed} comparisons differ, out of ${COUNT} scenarios`
+  : `Parity with the original bigtimer: ${ONLY >= 0 ? 1 : COUNT} scenarios, two comparisons each, all identical (${sends} messages on output 1, ${ons} ON)`);
 process.exitCode = failed ? 1 : 0;
