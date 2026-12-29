@@ -2,17 +2,33 @@
 
 A timer node for Node-RED: switch-on and switch-off times, days of the week, months, special days, sunrise and sunset, manual commands.
 
+[![npm version](https://img.shields.io/npm/v/@gablau/bigtimer-alt.svg)](https://www.npmjs.com/package/@gablau/bigtimer-alt)
+[![Npm download](https://img.shields.io/npm/dm/@gablau/bigtimer-alt.svg)](https://www.npmjs.com/package/@gablau/bigtimer-alt)
+[![GitHub stars](https://img.shields.io/github/stars/gablau/node-red-bigtimer-alt.svg)](https://github.com/gablau/node-red-bigtimer-alt/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/gablau/node-red-bigtimer-alt.svg)](https://github.com/gablau/node-red-bigtimer-alt/issues)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/gablau/node-red-bigtimer-alt/blob/main/LICENSE)
+
+[![NPM](https://nodei.co/npm/@gablau/bigtimer-alt.png?downloads=true&downloadRank=true&stars=true)](https://www.npmjs.com/package/@gablau/bigtimer-alt)
+
 It is a rewrite of Peter Scargill's `bigtimer` node ([node-red-contrib-bigtimer](https://tech.scargill.net/big-timer/)), started from version `2.8.6-gablau.2` (2.8.6 + `weekdays_override` + OFF on `stop`/`quiet`). The node shows up as **Big Timer Alt** (type `bigtimer-alt`) and can be installed next to the original. It saves the same fields in `flows.json`, accepts the same commands and has the same three outputs: to move an existing node to the new one, change its type.
+
+![The node in a flow: one input for commands, three outputs](docs/img/flow-basic.png)
 
 ## Installation
 
-The package is not on npm. From the Node-RED user directory:
+In the Node-RED editor open Menu → Manage palette → Install, search for `@gablau/bigtimer-alt` and press Install.
+
+Or from the Node-RED user directory, usually `~/.node-red`:
 
 ```bash
-npm install /path/to/the/repo/folder
+npm install @gablau/bigtimer-alt
 ```
 
-Then restart Node-RED. The node appears in the palette as **Big Timer Alt**, under `advanced-input`. It needs Node-RED 3 or later and Node.js 18 or later.
+and then restart Node-RED.
+
+The node appears in the palette as **Big Timer Alt**, under `advanced-input`. It needs Node-RED 3 or later and Node.js 18 or later.
+
+## Examples
 
 Five example flows are in Import → Examples → `@gablau/bigtimer-alt`:
 
@@ -23,6 +39,24 @@ Five example flows are in Import → Examples → `@gablau/bigtimer-alt`:
 | 3 - Schedule from messages | times and days set by messages, with the single command and with the three overrides |
 | 4 - Sunset to sunrise | sunset and sunrise with offsets, `geo_override` |
 | 5 - Special days | working days with added and excluded dates |
+
+Example 2, one inject node for each manual command:
+
+![Example flow with the manual commands](docs/img/flow-commands.png)
+
+Example 3, the schedule changed by messages:
+
+![Example flow that sets times and days with messages](docs/img/flow-schedule.png)
+
+## Configuration
+
+The edit dialog has four tabs. The help in the sidebar of the editor describes every field.
+
+| Schedule: on and off times, at a clock time or at a sun or moon event, with offsets | Days: weekdays, months and special days |
+|---|---|
+| ![The Schedule tab](docs/img/edit-schedule.png) | ![The Days tab](docs/img/edit-days.png) |
+| **Output: topic, messages and texts** | **Options: suspend, timeout, place, clock shift** |
+| ![The Output tab](docs/img/edit-output.png) | ![The Options tab](docs/img/edit-options.png) |
 
 ## Languages
 
@@ -175,8 +209,17 @@ It checks the requirements of the [Flow Library](https://nodered.org/blog/2022/0
 | `bigtimer-alt.html` | editor |
 | `locales/<language>/` | texts of the editor and error messages (`bigtimer-alt.json`), help (`bigtimer-alt.html`) |
 | `examples/` | example flows |
+| `docs/img/` | images of this page |
 | `test/legacy/` | the original node, used as the reference by the tests |
 | `test/suncalc-as-v1.js` | lets the original node, written for `suncalc` 1, run on `suncalc` 2 |
+
+## Changelog
+
+See the [changelog](CHANGELOG.md) for the details of each release.
+
+## Security
+
+See the [security policy](SECURITY.md) for how to report a vulnerability.
 
 ## Licence
 

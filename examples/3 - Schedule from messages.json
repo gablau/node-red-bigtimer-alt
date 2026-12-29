@@ -59,7 +59,7 @@
     {
         "id": "b16a170028e0a1f2",
         "type": "inject",
-        "name": "",
+        "name": "the same with three text commands",
         "props": [
             {
                 "p": "payload"
@@ -72,7 +72,7 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 100,
+        "x": 200,
         "y": 200,
         "wires": [
             [
@@ -83,7 +83,7 @@
     {
         "id": "b16a170024e0a1f2",
         "type": "function",
-        "name": "the same with three text commands",
+        "name": "send them together",
         "func": "// Sent together, they are applied as one change.\nnode.send({ payload: \"on_override 6:50\" });\nnode.send({ payload: \"off_override 7:10\" });\nnode.send({ payload: \"weekdays_override mon wed fri\" });",
         "outputs": 1,
         "timeout": 0,
@@ -91,7 +91,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 270,
+        "x": 440,
         "y": 200,
         "wires": [
             [
@@ -342,7 +342,7 @@
         "atstart": false,
         "odd": false,
         "even": false,
-        "x": 540,
+        "x": 660,
         "y": 260,
         "wires": [
             [
@@ -368,7 +368,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 760,
+        "x": 880,
         "y": 200,
         "wires": []
     },
@@ -384,7 +384,7 @@
         "targetType": "full",
         "statusVal": "",
         "statusType": "auto",
-        "x": 800,
+        "x": 920,
         "y": 260,
         "wires": []
     },
@@ -400,7 +400,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 750,
+        "x": 870,
         "y": 320,
         "wires": []
     }
