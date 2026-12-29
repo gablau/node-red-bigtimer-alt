@@ -1,0 +1,657 @@
+<!--
+  bigtimer-alt: editor.
+  The saved fields are the ones of the original bigtimer (starttime, day1..12,
+  xd1..6 and so on), so a node can be switched between the two types.
+  Only the form is different: tabs, free on/off times, and special days as lists.
+-->
+
+<style>
+  .bigtimer-alt-form .form-row label.bigtimer-alt-wide { width: auto !important; margin-right: 12px; }
+  .bigtimer-alt-form .form-row input[type=checkbox] { width: auto !important; margin: 0 4px 0 0; vertical-align: middle; }
+  .bigtimer-alt-form .bigtimer-alt-check { display: inline-block; width: auto; margin-right: 14px; white-space: nowrap; }
+  .bigtimer-alt-form .bigtimer-alt-short { width: 70px !important; }
+  .bigtimer-alt-form .bigtimer-alt-indent { margin-left: 104px; }
+  .bigtimer-alt-form h4 { margin: 18px 0 8px; }
+  .bigtimer-alt-form .bigtimer-alt-note { opacity: 0.7; font-size: 0.9em; }
+  .bigtimer-alt-form .bigtimer-alt-list { margin-bottom: 14px; }
+  .bigtimer-alt-form .bigtimer-alt-list-title { margin-bottom: 4px; }
+  .bigtimer-alt-form .bigtimer-alt-list-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+</style>
+
+<script type="text/html" data-template-name="bigtimer-alt">
+<div class="bigtimer-alt-form">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="Name">
+  </div>
+  <div class="form-row">
+    <ul style="min-width: 420px; margin-bottom: 20px;" id="bigtimer-alt-tabs"></ul>
+  </div>
+
+  <div id="bigtimer-alt-tabs-content">
+
+    <!-- Schedule -->
+    <div id="bigtimer-alt-tab-schedule" style="display:none">
+      <div class="form-row">
+        <label><i class="fa fa-play"></i> On time</label>
+        <span class="bigtimer-alt-time" data-field="starttime"></span>
+      </div>
+      <div class="form-row bigtimer-alt-indent">
+        <label class="bigtimer-alt-wide" for="node-input-startoff">offset</label>
+        <input type="text" id="node-input-startoff" class="bigtimer-alt-short" placeholder="0"> min
+        <span class="bigtimer-alt-check" style="margin-left:14px"><input type="checkbox" id="node-input-randon1"><label class="bigtimer-alt-wide" for="node-input-randon1">random</label></span>
+      </div>
+      <div class="form-row">
+        <label><i class="fa fa-stop"></i> Off time</label>
+        <span class="bigtimer-alt-time" data-field="endtime"></span>
+      </div>
+      <div class="form-row bigtimer-alt-indent">
+        <label class="bigtimer-alt-wide" for="node-input-endoff">offset</label>
+        <input type="text" id="node-input-endoff" class="bigtimer-alt-short" placeholder="0"> min
+        <span class="bigtimer-alt-check" style="margin-left:14px"><input type="checkbox" id="node-input-randoff1"><label class="bigtimer-alt-wide" for="node-input-randoff1">random</label></span>
+      </div>
+
+      <div class="form-row" style="margin-top:18px">
+        <span class="bigtimer-alt-check"><input type="checkbox" id="bigtimer-alt-period2"><label class="bigtimer-alt-wide" for="bigtimer-alt-period2">Second on/off period in the same day</label></span>
+      </div>
+      <div id="bigtimer-alt-period2-fields">
+        <div class="form-row">
+          <label><i class="fa fa-play"></i> On time 2</label>
+          <span class="bigtimer-alt-time" data-field="starttime2"></span>
+        </div>
+        <div class="form-row bigtimer-alt-indent">
+          <label class="bigtimer-alt-wide" for="node-input-startoff2">offset</label>
+          <input type="text" id="node-input-startoff2" class="bigtimer-alt-short" placeholder="0"> min
+          <span class="bigtimer-alt-check" style="margin-left:14px"><input type="checkbox" id="node-input-randon2"><label class="bigtimer-alt-wide" for="node-input-randon2">random</label></span>
+        </div>
+        <div class="form-row">
+          <label><i class="fa fa-stop"></i> Off time 2</label>
+          <span class="bigtimer-alt-time" data-field="endtime2"></span>
+        </div>
+        <div class="form-row bigtimer-alt-indent">
+          <label class="bigtimer-alt-wide" for="node-input-endoff2">offset</label>
+          <input type="text" id="node-input-endoff2" class="bigtimer-alt-short" placeholder="0"> min
+          <span class="bigtimer-alt-check" style="margin-left:14px"><input type="checkbox" id="node-input-randoff2"><label class="bigtimer-alt-wide" for="node-input-randoff2">random</label></span>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top:18px">
+        <span class="bigtimer-alt-check"><input type="checkbox" id="node-input-random"><label class="bigtimer-alt-wide" for="node-input-random">Randomise all offsets</label></span>
+      </div>
+      <div class="form-row bigtimer-alt-note">
+        An offset moves the time by that many minutes, later (+) or earlier (-). With "random" the
+        shift is drawn again each time, between 0 and the offset.
+      </div>
+    </div>
+
+    <!-- Days -->
+    <div id="bigtimer-alt-tab-days" style="display:none">
+      <div class="form-row">
+        <label><i class="fa fa-calendar-o"></i> Weekdays</label>
+        <span id="bigtimer-alt-weekdays"></span>
+      </div>
+      <div class="form-row">
+        <label><i class="fa fa-calendar"></i> Months</label>
+        <span id="bigtimer-alt-months" style="display:inline-block; width:70%; vertical-align:top"></span>
+      </div>
+      <div class="form-row">
+        <label>&nbsp;</label>
+        <span class="bigtimer-alt-check"><input type="checkbox" id="node-input-odd"><label class="bigtimer-alt-wide" for="node-input-odd">Skip odd days of the month</label></span>
+        <span class="bigtimer-alt-check"><input type="checkbox" id="node-input-even"><label class="bigtimer-alt-wide" for="node-input-even">Skip even days</label></span>
+      </div>
+
+      <h4>Special days</h4>
+      <div class="bigtimer-alt-list" data-list="include-dates">
+        <div class="bigtimer-alt-list-title">Run also on these dates, whatever the weekday and month</div>
+      </div>
+      <div class="bigtimer-alt-list" data-list="include-weekdays">
+        <div class="bigtimer-alt-list-title">Run also on these weekdays of the month</div>
+      </div>
+      <div class="bigtimer-alt-list" data-list="exclude-dates">
+        <div class="bigtimer-alt-list-title">Never run on these dates</div>
+      </div>
+      <div class="bigtimer-alt-list" data-list="exclude-weekdays">
+        <div class="bigtimer-alt-list-title">Never run on these weekdays of the month</div>
+      </div>
+    </div>
+
+    <!-- Output -->
+    <div id="bigtimer-alt-tab-output" style="display:none">
+      <div class="form-row">
+        <label for="node-input-outtopic"><i class="fa fa-tag"></i> Topic</label>
+        <input type="text" id="node-input-outtopic" placeholder="msg.topic of outputs 1 and 3">
+      </div>
+      <div class="form-row">
+        <label for="node-input-outpayload1"><i class="fa fa-envelope-o"></i> ON message</label>
+        <input type="text" id="node-input-outpayload1" placeholder="payload sent on output 1 when turning on">
+      </div>
+      <div class="form-row">
+        <label for="node-input-outpayload2"><i class="fa fa-envelope-o"></i> OFF message</label>
+        <input type="text" id="node-input-outpayload2" placeholder="payload sent on output 1 when turning off">
+      </div>
+      <div class="form-row bigtimer-alt-indent bigtimer-alt-note">
+        An empty message is not sent: with an empty OFF message output 1 never turns anything off.
+      </div>
+      <div class="form-row">
+        <label for="node-input-outtext1"><i class="fa fa-comment-o"></i> ON text</label>
+        <input type="text" id="node-input-outtext1" placeholder="text on output 3 when turning on">
+      </div>
+      <div class="form-row">
+        <label for="node-input-outtext2"><i class="fa fa-comment-o"></i> OFF text</label>
+        <input type="text" id="node-input-outtext2" placeholder="text on output 3 when turning off">
+      </div>
+      <div class="form-row">
+        <label>&nbsp;</label>
+        <span class="bigtimer-alt-check"><input type="checkbox" id="node-input-repeat"><label class="bigtimer-alt-wide" for="node-input-repeat">Repeat output 1 every minute</label></span>
+      </div>
+      <div class="form-row">
+        <label>&nbsp;</label>
+        <span class="bigtimer-alt-check"><input type="checkbox" id="node-input-atstart"><label class="bigtimer-alt-wide" for="node-input-atstart">Send the current state at startup</label></span>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div id="bigtimer-alt-tab-options" style="display:none">
+      <div class="form-row">
+        <label>&nbsp;</label>
+        <span class="bigtimer-alt-check"><input type="checkbox" id="node-input-suspend"><label class="bigtimer-alt-wide" for="node-input-suspend">Suspend: keep the status but send nothing</label></span>
+      </div>
+      <div class="form-row">
+        <label for="node-input-timeout"><i class="fa fa-hourglass-half"></i> Timeout</label>
+        <input type="text" id="node-input-timeout" class="bigtimer-alt-short" placeholder="1440"> minutes before a manual on/off goes back to the schedule
+      </div>
+      <div class="form-row">
+        <label for="node-input-lat"><i class="fa fa-globe"></i> Latitude</label>
+        <input type="text" id="node-input-lat" style="width:120px" placeholder="51.025">
+      </div>
+      <div class="form-row">
+        <label for="node-input-lon"><i class="fa fa-globe"></i> Longitude</label>
+        <input type="text" id="node-input-lon" style="width:120px" placeholder="-1.4">
+      </div>
+      <div class="form-row bigtimer-alt-indent bigtimer-alt-note">Used for dawn, dusk, sunrise, sunset and moon times.</div>
+      <div class="form-row">
+        <label for="node-input-offs"><i class="fa fa-clock-o"></i> Clock shift</label>
+        <input type="text" id="node-input-offs" class="bigtimer-alt-short" placeholder="0"> hours added to the system clock (normally 0)
+      </div>
+      <div class="form-row">
+        <label for="node-input-comment"><i class="fa fa-pencil"></i> Comment</label>
+        <input type="text" id="node-input-comment">
+      </div>
+    </div>
+
+  </div>
+  <div id="bigtimer-alt-hidden" style="display:none"></div>
+</div>
+</script>
+
+<script type="text/html" data-help-name="bigtimer-alt">
+  <p>Turns something on and off at set times, on chosen days, with manual overrides.</p>
+  <p>A rewrite of <b>bigtimer</b>: same saved settings, commands and outputs. An existing
+  bigtimer node keeps working when its type is changed to <code>bigtimer-alt</code>.</p>
+
+  <h3>Inputs</h3>
+  <dl class="message-properties">
+    <dt class="optional">payload <span class="property-type">string | number | object</span></dt>
+    <dd>a command, see <i>Commands</i> below. The node needs no input to follow its schedule.</dd>
+  </dl>
+
+  <h3>Outputs</h3>
+  <ol class="node-ports">
+    <li>Command
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt>
+        <dd>the ON or OFF message. Sent when the state changes, after each command and, with
+          <i>Send the current state at startup</i>, two seconds after the flow starts. With
+          <i>Repeat</i>, every minute too. An empty ON or OFF message is never sent.</dd>
+        <dt>topic <span class="property-type">string</span></dt>
+        <dd>the configured topic</dd>
+        <dt>value <span class="property-type">number</span></dt>
+        <dd>0 off, 1 on (first period), 2 on (second period)</dd>
+        <dt>state <span class="property-type">string</span></dt>
+        <dd><code>auto</code>, or <code>on</code> / <code>off</code> during a manual override</dd>
+      </dl>
+      Also <code>autoState</code>, <code>manualState</code>, <code>temporaryManual</code>,
+      <code>permanentManual</code>, <code>timeout</code>, <code>timer</code>, <code>duration</code>
+      (minutes to the next change), <code>now</code> (minutes from midnight), <code>stamp</code>
+      and <code>extState</code> (the text shown under the node).
+    </li>
+    <li>Status, every minute
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">number</span></dt>
+        <dd>1 on, 0 off</dd>
+        <dt>topic <span class="property-type">string</span></dt>
+        <dd><code>status</code></dd>
+        <dt>state <span class="property-type">string</span></dt>
+        <dd><code>ON</code> or <code>OFF</code> followed by <code>Auto</code>, <code>Override</code>,
+          <code>Manual</code> or <code>Stopped</code>; <code>AWAY</code> while away</dd>
+        <dt>time <span class="property-type">string</span></dt>
+        <dd>time to the next change, like <code>01hrs 20mins</code></dd>
+        <dt>start, end, start2, end2 <span class="property-type">number</span></dt>
+        <dd>the periods in use, in minutes from midnight, offsets included</dd>
+        <dt>dawn, sunrise, solarNoon, sunset, dusk, night, nightEnd, moonrise, moonset <span class="property-type">number</span></dt>
+        <dd>today's times in minutes from midnight</dd>
+        <dt>onOverride, offOverride, onOffsetOverride, offOffsetOverride, weekdaysOverride <span class="property-type">number</span></dt>
+        <dd>the overrides in use, <code>-1</code> when there is none</dd>
+      </dl>
+      Also <code>name</code>, <code>lat</code>, <code>lon</code>, <code>now</code>, <code>timer</code>,
+      <code>duration</code>, <code>stamp</code>, <code>extState</code> and <code>reference</code>.
+      Nothing is sent on a day with no schedule, unless the node is in manual, nor while
+      the message for the current state (ON or OFF) is empty, unless <i>Repeat</i> is set.
+    </li>
+    <li>Text
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt>
+        <dd>the ON or OFF text, at each change and after each command. For a log or for speech.</dd>
+      </dl>
+    </li>
+  </ol>
+
+  <h3>Schedule</h3>
+  <p>The output is on from the <b>On time</b> to the <b>Off time</b>. A time is a clock time, a
+  sun or moon event (dawn, sunrise, solar noon, sunset, dusk, night, night end, moonrise,
+  moonset) or, for the off time, a number of minutes after the start.</p>
+  <p>An <b>offset</b> moves the time by that many minutes, later (+) or earlier (-): sunset with
+  -15 is a quarter of an hour before sunset. With <b>random</b> the shift is drawn again for
+  each change, between 0 and the offset.</p>
+  <p>If the off time is earlier than the on time the period crosses midnight. It belongs to the
+  day it starts on: a period from 23:00 to 01:00 on Mondays runs until 01:00 on Tuesday.</p>
+  <p>A <b>second period</b> in the same day has its own times and offsets.</p>
+  <p>The clock is checked two seconds after the flow starts and then every minute, so a
+  change can come up to a minute after the set time.</p>
+
+  <h3>Days</h3>
+  <p>The schedule runs on the ticked weekdays of the ticked months. Then, in this order:</p>
+  <ol>
+    <li>dates and weekdays of the month under <i>Run also</i> are added, whatever the weekday and month;</li>
+    <li>dates and weekdays of the month under <i>Never run</i> are removed;</li>
+    <li>odd or even days of the month are removed, if asked.</li>
+  </ol>
+  <p>"The first Monday" is the Monday that falls in days 1 to 7, "the second" in days 8 to 14
+  and so on. "Last" follows the original rule: the weekday must fall in the same 7-day block
+  as the last day of the month (from the 29th, or from the 22nd in a 28-day February).</p>
+
+  <h3>Options</h3>
+  <ul>
+    <li><b>Suspend</b>: the status keeps updating but nothing is sent.</li>
+    <li><b>Timeout</b>: minutes after which a temporary <code>on</code> or <code>off</code> ends.</li>
+    <li><b>Latitude, longitude</b>: the place for sun and moon times.</li>
+    <li><b>Clock shift</b>: hours added to the system clock. Normally 0.</li>
+  </ul>
+
+  <h3>Commands</h3>
+  <p>Text in <code>msg.payload</code>, upper or lower case. Except for <code>quiet</code> and
+  <code>away</code>, a command also makes the node send its current state again.</p>
+  <dl class="message-properties">
+    <dt>on, 1</dt>
+    <dd>on now. Temporary: it ends at the next schedule change or after the timeout.</dd>
+    <dt>off, 0</dt>
+    <dd>off now, temporary in the same way</dd>
+    <dt>toggle</dt>
+    <dd>the opposite of the current state, temporary in the same way</dd>
+    <dt>manual</dt>
+    <dd>the schedule is ignored and the output stays as it is until <code>auto</code>.
+      <code>manual on</code> and <code>manual off</code> also set the state.</dd>
+    <dt>auto, default</dt>
+    <dd>back to the schedule. Ends <code>on</code>, <code>off</code>, <code>manual</code>,
+      <code>stop</code>, <code>quiet</code> and <code>timer</code>; time and day overrides stay.</dd>
+    <dt>stop</dt>
+    <dd>off now and until <code>auto</code>. No more texts on output 3.</dd>
+    <dt>quiet</dt>
+    <dd>the schedule goes on, but without texts on output 3 and without repeats, until <code>auto</code></dd>
+    <dt>sync</dt>
+    <dd>sends the current state again, nothing else</dd>
+    <dt>timer N, timer N m</dt>
+    <dd>on for N seconds, or N minutes with <code>m</code>, then back to the schedule.
+      <code>timer 0</code> cancels it.</dd>
+    <dt>timeoff N, timeoff N m</dt>
+    <dd>off for N seconds or minutes, then back to the schedule</dd>
+    <dt>on_override T, off_override T</dt>
+    <dd>replaces the on or off time of the first period. T is <code>6:50</code>, minutes from
+      midnight (<code>410</code>) or <code>dawn</code>, <code>dusk</code>, <code>solarnoon</code>,
+      <code>sunrise</code>, <code>sunset</code>, <code>night</code>, <code>nightend</code>,
+      <code>moonrise</code>, <code>moonset</code>. Minutes may exceed 59: <code>6:70</code> is 7:10.
+      Without T the configured time returns.</dd>
+    <dt>on_offset_override N, off_offset_override N</dt>
+    <dd>replaces the offset of the first period, in minutes. Without N the configured one returns.</dd>
+    <dt>weekdays_override D D ...</dt>
+    <dd>replaces the weekdays: <code>weekdays_override mon wed fri</code>. With a space and
+      nothing after it, no day at all. Without space and days, the configured days return.</dd>
+    <dt>geo_override LON LAT</dt>
+    <dd>replaces the place for sun and moon times. Without values the configured one returns.</dd>
+    <dt>away N, away N hrs, away N days</dt>
+    <dd>while away the OFF message is sent where the ON message would be. Kept as in bigtimer,
+      where the count is wrong: <code>away 10</code> lasts about 5 minutes, and with
+      <code>hrs</code> or <code>days</code> about as many minutes as the number given.</dd>
+  </dl>
+  <p>Overrides, manual and stop live in memory: after a restart or a deploy the node is back
+  to its configuration.</p>
+  <p>As in bigtimer, every incoming message counts as one minute for the timeout and as one
+  step for a running <code>timer</code>.</p>
+
+  <h4>A schedule in one message</h4>
+  <pre>msg.payload = {
+  command: "schedule",
+  on: "6:50",
+  off: "7:10",
+  days: ["mon", "wed", "fri"]
+}</pre>
+  <p><code>on</code> and <code>off</code> take the same values as <code>on_override</code>;
+  <code>days</code> is a list or a string like <code>"mon wed fri"</code>, and an empty list means
+  no day. A key left out is not changed; <code>null</code> removes that override. If a value
+  is not valid the whole command is rejected with an error.</p>
+
+  <h3>Status under the node</h3>
+  <ul>
+    <li><b>green</b> on, <b>blue</b> off and following the schedule, with the time to the next change</li>
+    <li><b>red</b> off by a manual command, or off while suspended</li>
+    <li><b>black</b> "No action today" or "STOPPED"</li>
+    <li>a <b>ring</b> instead of a dot: a time, offset or weekday override is in use</li>
+  </ul>
+
+  <h3>Differences from bigtimer</h3>
+  <ul>
+    <li>Override commands that arrive together are applied as one, 0.1 s after the last:
+      one message on the outputs instead of one per command, and no brief ON while only the
+      new start time is known.</li>
+    <li>A period that crosses midnight belongs to the day it starts on. bigtimer looks at the
+      day of the current time: it skips the OFF when the next day is not selected and it turns
+      on at midnight after a day that is not selected.</li>
+    <li>The OFF that closes a period is always sent, also when the day was removed meanwhile.</li>
+    <li>Sun and moon times come from suncalc 2: about one minute earlier than in bigtimer.</li>
+  </ul>
+
+  <h3>References</h3>
+  <ul>
+    <li>Import &rarr; Examples has five flows for this node.</li>
+    <li><a href="https://tech.scargill.net/big-timer/" target="_blank">The original BigTimer</a> by Peter Scargill.</li>
+  </ul>
+</script>
+
+<script type="text/javascript">
+(function () {
+  var WEEKDAYS = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']];
+  var MONTHS = [['jan', 'Jan'], ['feb', 'Feb'], ['mar', 'Mar'], ['apr', 'Apr'], ['may', 'May'], ['jun', 'Jun'],
+                ['jul', 'Jul'], ['aug', 'Aug'], ['sep', 'Sep'], ['oct', 'Oct'], ['nov', 'Nov'], ['dec', 'Dec']];
+  var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];   // stored as 1..7
+  var WEEK_NAMES = [[1, 'first'], [2, 'second'], [3, 'third'], [4, 'fourth'], [5, 'fifth'], [0, 'last']];
+  var SUN_TIMES = [[5000, 'Dawn'], [5001, 'Dusk'], [5002, 'Solar noon'], [5003, 'Sunrise'], [5004, 'Sunset'],
+                   [5005, 'Night'], [5006, 'Night end'], [5007, 'Moonrise'], [5008, 'Moonset']];
+  var AFTER_START = [1, 2, 5, 10, 15, 30, 60, 90, 120];   // stored as 10000 + minutes
+  var TIME_FIELDS = [['starttime', false], ['endtime', true], ['starttime2', false], ['endtime2', true]];
+
+  // Each list is saved in the numbered fields of the original node: `a`1..N and `b`1..N.
+  // `slots` is how many of them exist, `max` how many the node actually reads.
+  var LISTS = {
+    'include-dates':    { kind: 'date',    a: 'day',  b: 'month',  max: 12, slots: 12 },
+    'include-weekdays': { kind: 'weekday', a: 'd',    b: 'w',      max: 5,  slots: 6 },
+    'exclude-dates':    { kind: 'date',    a: 'xday', b: 'xmonth', max: 12, slots: 12 },
+    'exclude-weekdays': { kind: 'weekday', a: 'xd',   b: 'xw',     max: 6,  slots: 6 }
+  };
+
+  function optionalNumber(v) { return v === undefined || v === null || v === '' || !isNaN(v); }
+
+  function buildDefaults() {
+    var d = {
+      outtopic: { value: '', validate: RED.validators.regex(/^[\.@a-zA-Z0-9_\/\-]*$/) },
+      outpayload1: { value: '' },
+      outpayload2: { value: '' },
+      name: { value: 'Big Timer Alt', required: true },
+      comment: { value: '', required: false },
+      lat: { value: 0, required: true },
+      lon: { value: 0, required: true },
+      starttime: { value: 5001, required: true },
+      endtime: { value: 1425, required: true },
+      starttime2: { value: 0, validate: optionalNumber },
+      endtime2: { value: 0, validate: optionalNumber },
+      startoff: { value: 0, validate: RED.validators.number() },
+      endoff: { value: 0, validate: RED.validators.number() },
+      startoff2: { value: 0, required: false },
+      endoff2: { value: 0, required: false },
+      offs: { value: 0, validate: RED.validators.number() },
+      outtext1: { value: '' },
+      outtext2: { value: '' },
+      timeout: { value: 1440, validate: RED.validators.number() }
+    };
+    ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].forEach(function (k) { d[k] = { value: true }; });
+    MONTHS.forEach(function (m) { d[m[0]] = { value: true }; });
+    ['include-dates', 'include-weekdays', 'exclude-dates', 'exclude-weekdays'].forEach(function (id) {
+      var list = LISTS[id];
+      for (var i = 1; i <= list.slots; i++) {
+        d[list.a + i] = { value: 0, validate: optionalNumber };
+        d[list.b + i] = { value: 0, validate: optionalNumber };
+      }
+    });
+    ['suspend', 'random', 'randon1', 'randoff1', 'randon2', 'randoff2'].forEach(function (k) { d[k] = { value: false, required: false }; });
+    d.repeat = { value: true, required: false };
+    d.atstart = { value: true, required: false };
+    d.odd = { value: false, required: false };
+    d.even = { value: false, required: false };
+    return d;
+  }
+
+  // ---- on/off time: stored number <-> the three controls
+
+  function splitTime(value, isEnd) {
+    var v = parseInt(value, 10);
+    var shown = { kind: 'time', clock: '00:00', after: String(AFTER_START[0]) };
+    if (isNaN(v)) return shown;
+    if (v >= 5000 && v <= 5008) shown.kind = String(v);
+    else if (isEnd && AFTER_START.indexOf(v - 10000) >= 0) { shown.kind = 'after'; shown.after = String(v - 10000); }
+    else {
+      var m = ((v % 1440) + 1440) % 1440;
+      shown.clock = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
+    }
+    return shown;
+  }
+
+  function joinTime(shown) {
+    if (shown.kind === 'time') {
+      var hm = /^(\d+):(\d+)/.exec(shown.clock || '');
+      return String(hm ? Number(hm[1]) * 60 + Number(hm[2]) : 0);
+    }
+    if (shown.kind === 'after') return String(10000 + Number(shown.after));
+    return shown.kind;
+  }
+
+  function buildTime(span, value, isEnd) {
+    var kind = $('<select>').css({ width: 'auto', marginRight: '6px' }).appendTo(span);
+    $('<option>').val('time').text('At').appendTo(kind);
+    SUN_TIMES.forEach(function (s) { $('<option>').val(String(s[0])).text(s[1]).appendTo(kind); });
+    if (isEnd) $('<option>').val('after').text('After the start').appendTo(kind);
+    var clock = $('<input type="time">').css('width', '120px').appendTo(span);
+    var after = $('<select>').css('width', 'auto').appendTo(span);
+    AFTER_START.forEach(function (n) { $('<option>').val(String(n)).text(n + (n === 1 ? ' minute' : ' minutes')).appendTo(after); });
+
+    var shown = splitTime(value, isEnd);
+    kind.val(shown.kind); clock.val(shown.clock); after.val(shown.after);
+    function sync() { clock.toggle(kind.val() === 'time'); after.toggle(kind.val() === 'after'); }
+    kind.on('change', sync);
+    sync();
+    return { read: function () { return { kind: kind.val(), clock: clock.val(), after: after.val() }; } };
+  }
+
+  // ---- special days: numbered fields <-> rows
+
+  function inRange(v, min, max) {
+    var n = Number(v);
+    return v !== '' && v !== null && v !== undefined && Math.floor(n) === n && n >= min && n <= max;
+  }
+
+  // Only entries that can ever match are shown; the others never did anything.
+  function readRows(node, list) {
+    var rows = [];
+    for (var i = 1; i <= list.max; i++) {
+      var a = node[list.a + i], b = node[list.b + i];
+      if (list.kind === 'date') {
+        if (inRange(a, 1, 31) && inRange(b, 1, 12)) rows.push([Number(a), Number(b)]);
+      } else if (inRange(a, 1, 7)) {
+        // the node reads any week that is not above zero as "last"
+        if (!(b > 0)) rows.push([Number(a), 0]);
+        else if (inRange(b, 1, 5)) rows.push([Number(a), Number(b)]);
+      }
+    }
+    return rows;
+  }
+
+  function writeRows(rows, list) {
+    var fields = {};
+    for (var i = 1; i <= list.slots; i++) {
+      var row = rows[i - 1];
+      fields[list.a + i] = row && i <= list.max ? String(row[0]) : '0';
+      fields[list.b + i] = row && i <= list.max ? String(row[1]) : '0';
+    }
+    return fields;
+  }
+
+  function select(options, value) {
+    var s = $('<select>').css({ width: 'auto', margin: 0 });
+    options.forEach(function (o) { $('<option>').val(String(o[0])).text(o[1]).appendTo(s); });
+    return s.val(String(value));
+  }
+
+  function buildList(box, rows, list) {
+    var body = $('<div>').appendTo(box);
+    var foot = $('<div>').appendTo(box);
+    var add = $('<a href="#" class="red-ui-button red-ui-button-small"><i class="fa fa-plus"></i> add</a>').appendTo(foot);
+    var count = $('<span class="bigtimer-alt-note" style="margin-left:8px">').appendTo(foot);
+
+    function refresh() {
+      var n = body.children().length;
+      add.toggle(n < list.max);
+      count.text(n === 0 ? 'none' : n >= list.max ? 'maximum of ' + list.max + ' reached' : '');
+    }
+
+    function addRow(row) {
+      var line = $('<div class="bigtimer-alt-list-row">').appendTo(body);
+      if (list.kind === 'date') {
+        var days = [];
+        for (var d = 1; d <= 31; d++) days.push([d, d]);
+        select(days, row[0]).addClass('bigtimer-alt-a').appendTo(line);
+        select(MONTH_NAMES.map(function (name, i) { return [i + 1, name]; }), row[1]).addClass('bigtimer-alt-b').appendTo(line);
+      } else {
+        $('<span>').text('the').appendTo(line);
+        select(WEEK_NAMES, row[1]).addClass('bigtimer-alt-b').appendTo(line);
+        select(WEEKDAY_NAMES.map(function (name, i) { return [i + 1, name]; }), row[0]).addClass('bigtimer-alt-a').appendTo(line);
+        $('<span>').text('of the month').appendTo(line);
+      }
+      $('<a href="#" class="red-ui-button red-ui-button-small" title="remove"><i class="fa fa-remove"></i></a>')
+        .on('click', function (e) { e.preventDefault(); line.remove(); refresh(); })
+        .appendTo(line);
+      refresh();
+    }
+
+    rows.forEach(addRow);
+    refresh();
+    add.on('click', function (e) {
+      e.preventDefault();
+      if (body.children().length >= list.max) return;
+      var today = new Date();
+      addRow(list.kind === 'date' ? [today.getDate(), today.getMonth() + 1] : [2, 1]);
+    });
+
+    return {
+      read: function () {
+        return body.children().map(function () {
+          return [[Number($(this).find('.bigtimer-alt-a').val()), Number($(this).find('.bigtimer-alt-b').val())]];
+        }).get();
+      }
+    };
+  }
+
+  // A value is written to the node only when its controls were changed, through a
+  // hidden input that the editor reads like any other field.
+  function setField(name, value) {
+    var input = $('#node-input-' + name);
+    if (!input.length) input = $('<input type="hidden">').attr('id', 'node-input-' + name).appendTo('#bigtimer-alt-hidden');
+    input.val(value);
+  }
+
+  function checkboxes(target, items) {
+    items.forEach(function (item) {
+      var id = 'node-input-' + item[0];
+      $('<span class="bigtimer-alt-check">')
+        .append($('<input type="checkbox">').attr('id', id))
+        .append($('<label class="bigtimer-alt-wide">').attr('for', id).text(item[1]))
+        .appendTo(target);
+    });
+  }
+
+  var ui = null;   // controls of the open edit dialog
+
+  RED.nodes.registerType('bigtimer-alt', {
+    category: 'advanced-input',
+    color: '#3FADB5',
+    paletteLabel: 'Big Timer Alt',
+    inputLabels: 'Optional overrides',
+    outputLabels: ['one-off message', 'outputs every minute', 'speech/log output'],
+    defaults: buildDefaults(),
+    inputs: 1,
+    outputs: 3,
+    icon: 'bigtimer-alt.svg',
+    label: function () { return this.name || 'Big Timer Alt'; },
+    labelStyle: function () { return this.name ? 'node_label_italic' : ''; },
+
+    oneditprepare: function () {
+      var node = this;
+      ui = { times: {}, lists: {} };
+
+      var tabs = RED.tabs.create({
+        id: 'bigtimer-alt-tabs',
+        onchange: function (tab) {
+          $('#bigtimer-alt-tabs-content').children().hide();
+          $('#' + tab.id).show();
+        }
+      });
+      tabs.addTab({ id: 'bigtimer-alt-tab-schedule', label: 'Schedule', iconClass: 'fa fa-clock-o' });
+      tabs.addTab({ id: 'bigtimer-alt-tab-days', label: 'Days', iconClass: 'fa fa-calendar' });
+      tabs.addTab({ id: 'bigtimer-alt-tab-output', label: 'Output', iconClass: 'fa fa-sign-out' });
+      tabs.addTab({ id: 'bigtimer-alt-tab-options', label: 'Options', iconClass: 'fa fa-cog' });
+      tabs.activateTab('bigtimer-alt-tab-schedule');
+
+      // Weekday and month boxes are created here, so the editor has not filled them in.
+      checkboxes('#bigtimer-alt-weekdays', WEEKDAYS);
+      checkboxes('#bigtimer-alt-months', MONTHS);
+      WEEKDAYS.concat(MONTHS).forEach(function (item) { $('#node-input-' + item[0]).prop('checked', !!node[item[0]]); });
+
+      TIME_FIELDS.forEach(function (f) {
+        var control = buildTime($('.bigtimer-alt-time[data-field="' + f[0] + '"]'), node[f[0]], f[1]);
+        control.shown = JSON.stringify(control.read());
+        ui.times[f[0]] = control;
+      });
+
+      ui.hadPeriod2 = node.starttime2 != node.endtime2;   // same test as the node
+      $('#bigtimer-alt-period2').prop('checked', ui.hadPeriod2).on('change', function () {
+        $('#bigtimer-alt-period2-fields').toggle($(this).prop('checked'));
+      }).trigger('change');
+
+      Object.keys(LISTS).forEach(function (id) {
+        var rows = readRows(node, LISTS[id]);
+        var control = buildList($('.bigtimer-alt-list[data-list="' + id + '"]'), rows, LISTS[id]);
+        control.shown = JSON.stringify(rows);
+        ui.lists[id] = control;
+      });
+    },
+
+    oneditsave: function () {
+      var period2 = $('#bigtimer-alt-period2').prop('checked');
+      TIME_FIELDS.forEach(function (f) {
+        var control = ui.times[f[0]];
+        var second = f[0] === 'starttime2' || f[0] === 'endtime2';
+        if (second && !period2) { if (ui.hadPeriod2) setField(f[0], '0'); return; }
+        var now = control.read();
+        if (JSON.stringify(now) !== control.shown) setField(f[0], joinTime(now));
+      });
+      Object.keys(LISTS).forEach(function (id) {
+        var rows = ui.lists[id].read();
+        if (JSON.stringify(rows) === ui.lists[id].shown) return;
+        var fields = writeRows(rows, LISTS[id]);
+        Object.keys(fields).forEach(function (name) { setField(name, fields[name]); });
+      });
+      ui = null;
+    },
+
+    oneditcancel: function () { ui = null; }
+  });
+})();
+</script>

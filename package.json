@@ -1,0 +1,46 @@
+{
+  "name": "@gablau/bigtimer-alt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node-RED timer node: on/off times, weekdays, months, special days, sunrise and sunset, manual overrides. A drop-in rewrite of bigtimer, type bigtimer-alt.",
+  "license": "MIT",
+  "author": "gablau",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gablau/node-red-bigtimer-alt.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gablau/node-red-bigtimer-alt/issues"
+  },
+  "homepage": "https://github.com/gablau/node-red-bigtimer-alt#readme",
+  "keywords": [
+    "node-red",
+    "bigtimer",
+    "timer",
+    "scheduler",
+    "schedule",
+    "sunrise",
+    "sunset"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "suncalc": "^2.1.4"
+  },
+  "devDependencies": {
+    "suncalc-v1": "npm:suncalc@1.9.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "node-red": {
+    "version": ">=3.0.0",
+    "nodes": {
+      "bigtimer-alt": "bigtimer-alt.js"
+    }
+  },
+  "scripts": {
+    "test": "node test/sim.js && node --test test/core.test.js test/sun.test.js && node test/parity.js"
+  }
+}

@@ -1,0 +1,11 @@
+# Nel pacchetto npm entra solo ciò che serve a Node-RED.
+# Si esclude tutto e si riammette l'indispensabile: un file nuovo resta fuori
+# finché non viene aggiunto qui.
+# package.json, README.md e LICENSE sono sempre inclusi da npm.
+/*
+
+!/bigtimer-alt.js
+!/bigtimer-alt.html
+!/lib/
+!/icons/
+!/examples/
