@@ -1,173 +1,173 @@
 # @gablau/bigtimer-alt
 
-Nodo timer per Node-RED: orari di accensione e spegnimento, giorni della settimana, mesi, giorni speciali, alba e tramonto, comandi manuali.
+A timer node for Node-RED: switch-on and switch-off times, days of the week, months, special days, sunrise and sunset, manual commands.
 
-È una riscrittura del nodo `bigtimer` di Peter Scargill ([node-red-contrib-bigtimer](https://tech.scargill.net/big-timer/)), partita dalla versione `2.8.6-gablau.2` (2.8.6 + `weekdays_override` + OFF su `stop`/`quiet`). Il nodo compare come **Big Timer Alt** (tipo `bigtimer-alt`) e può stare installato accanto all'originale. Salva gli stessi campi in `flows.json`, accetta gli stessi comandi e ha le stesse tre uscite: per passare un nodo esistente al nuovo basta cambiargli il tipo.
+It is a rewrite of Peter Scargill's `bigtimer` node ([node-red-contrib-bigtimer](https://tech.scargill.net/big-timer/)), started from version `2.8.6-gablau.2` (2.8.6 + `weekdays_override` + OFF on `stop`/`quiet`). The node shows up as **Big Timer Alt** (type `bigtimer-alt`) and can be installed next to the original. It saves the same fields in `flows.json`, accepts the same commands and has the same three outputs: to move an existing node to the new one, change its type.
 
-## Installazione
+## Installation
 
-Il pacchetto non è su npm. Dalla cartella utente di Node-RED:
+The package is not on npm. From the Node-RED user directory:
 
 ```bash
-npm install /percorso/della/cartella/del/repo
+npm install /path/to/the/repo/folder
 ```
 
-Poi riavvia Node-RED. Il nodo compare nella palette come **Big Timer Alt**, sotto `advanced-input`. Servono Node-RED 3 o successivo e Node.js 18 o successivo.
+Then restart Node-RED. The node appears in the palette as **Big Timer Alt**, under `advanced-input`. It needs Node-RED 3 or later and Node.js 18 or later.
 
-Cinque flussi di esempio sono in Importa → Esempi → `@gablau/bigtimer-alt`:
+Five example flows are in Import → Examples → `@gablau/bigtimer-alt`:
 
-| Esempio | Cosa mostra |
+| Example | What it shows |
 |---|---|
-| 1 - Basic schedule | un orario fisso e le tre uscite |
+| 1 - Basic schedule | a fixed schedule and the three outputs |
 | 2 - Manual commands | `on`, `off`, `toggle`, `manual`, `auto`, `stop`, `sync`, `timer`, `away` |
-| 3 - Schedule from messages | orari e giorni impostati con messaggi, col comando unico e con i tre override |
-| 4 - Sunset to sunrise | tramonto e alba con offset, `geo_override` |
-| 5 - Special days | giorni lavorativi con date aggiunte ed escluse |
+| 3 - Schedule from messages | times and days set by messages, with the single command and with the three overrides |
+| 4 - Sunset to sunrise | sunset and sunrise with offsets, `geo_override` |
+| 5 - Special days | working days with added and excluded dates |
 
-## Uscite
+## Outputs
 
-| Uscita | Quando | Contenuto |
+| Output | When | Content |
 |---|---|---|
-| 1, comando | a ogni cambio di stato e dopo ogni comando; ogni minuto con "Repeat"; all'avvio con "Send the current state at startup" | `payload`: messaggio ON o OFF. Un messaggio vuoto non viene inviato. Inoltre `topic`, `value` (0, 1 o 2 per il secondo periodo), `state` (`auto`, `on`, `off`) |
-| 2, stato | ogni minuto | `payload` 1 o 0, `topic` `status`, `state` (`ON Auto`, `OFF Manual`...), `time` (tempo al prossimo cambio), `start`, `end`, orari di sole e luna in minuti da mezzanotte, override in uso |
-| 3, testo | a ogni cambio di stato e dopo ogni comando | `payload`: testo ON o OFF, per un log o una sintesi vocale |
+| 1, command | at every change of state and after every command; every minute with "Repeat"; at startup with "Send the current state at startup" | `payload`: the ON or OFF message. An empty message is not sent. Also `topic`, `value` (0, 1, or 2 for the second period), `state` (`auto`, `on`, `off`) |
+| 2, status | every minute | `payload` 1 or 0, `topic` `status`, `state` (`ON Auto`, `OFF Manual`...), `time` (time to the next change), `start`, `end`, sun and moon times in minutes from midnight, overrides in use |
+| 3, text | at every change of state and after every command | `payload`: the ON or OFF text, for a log or for text to speech |
 
-In un giorno senza programma non esce nulla, a meno che il nodo sia in `manual`.
+On a day with no schedule nothing is sent, unless the node is in `manual`.
 
-## Comandi
+## Commands
 
-Si inviano come testo in `msg.payload`, in maiuscolo o minuscolo. Tranne `quiet` e `away`, ogni comando fa anche riemettere lo stato attuale.
+Send them as text in `msg.payload`, in upper or lower case. Except for `quiet` and `away`, every command also makes the node send its current state again.
 
-### Accendere e spegnere a mano
+### Switching by hand
 
-| Comando | Effetto |
+| Command | Effect |
 |---|---|
-| `on` oppure `1` | accende subito. È temporaneo: finisce al prossimo cambio del programma o allo scadere del Timeout |
-| `off` oppure `0` | spegne subito, temporaneo allo stesso modo |
-| `toggle` | inverte lo stato attuale, temporaneo allo stesso modo |
-| `manual` | ignora il programma e lascia l'uscita com'è, fino ad `auto` |
-| `manual on`, `manual off` | come `manual`, ma imposta anche lo stato |
-| `auto` oppure `default` | torna al programma. Annulla `on`, `off`, `manual`, `stop`, `quiet` e `timer`; gli override di orari e giorni restano |
-| `stop` | spegne subito e resta spento fino ad `auto`. Niente più testi sull'uscita 3 |
-| `quiet` | il programma continua, ma senza testi sull'uscita 3 e senza ripetizioni, fino ad `auto` |
-| `sync` | riemette lo stato attuale e basta |
+| `on` or `1` | switches on at once. It is temporary: it ends at the next change of the schedule or when the Timeout runs out |
+| `off` or `0` | switches off at once, temporary in the same way |
+| `toggle` | inverts the current state, temporary in the same way |
+| `manual` | ignores the schedule and leaves the output as it is, until `auto` |
+| `manual on`, `manual off` | like `manual`, but also sets the state |
+| `auto` or `default` | goes back to the schedule. Cancels `on`, `off`, `manual`, `stop`, `quiet` and `timer`; the overrides of times and days stay |
+| `stop` | switches off at once and stays off until `auto`. No more texts on output 3 |
+| `quiet` | the schedule goes on, but with no texts on output 3 and no repeats, until `auto` |
+| `sync` | sends the current state again and nothing else |
 
-### A tempo
+### Timed
 
-| Comando | Effetto |
+| Command | Effect |
 |---|---|
-| `timer 30` | acceso per 30 secondi, poi torna al programma |
-| `timer 10 m` | acceso per 10 minuti |
-| `timer 0` | annulla il timer |
-| `timeoff 30`, `timeoff 10 m` | spento per 30 secondi o 10 minuti |
-| `away 10`, `away 2 hrs`, `away 3 days` | finché dura, al posto del messaggio ON esce il messaggio OFF. Vedi la nota sotto |
+| `timer 30` | on for 30 seconds, then back to the schedule |
+| `timer 10 m` | on for 10 minutes |
+| `timer 0` | cancels the timer |
+| `timeoff 30`, `timeoff 10 m` | off for 30 seconds or 10 minutes |
+| `away 10`, `away 2 hrs`, `away 3 days` | while it lasts, the OFF message is sent in place of the ON message. See the note below |
 
-### Cambiare il programma
+### Changing the schedule
 
-Valgono finché Node-RED resta acceso: dopo un riavvio o un deploy il nodo torna alla sua configurazione.
+These last as long as Node-RED keeps running: after a restart or a deploy the node goes back to its configuration.
 
-| Comando | Effetto |
+| Command | Effect |
 |---|---|
-| `on_override 6:50` | sostituisce l'ora di accensione del primo periodo. Accetta anche i minuti da mezzanotte (`410`), `6 50` e `dawn`, `dusk`, `solarnoon`, `sunrise`, `sunset`, `night`, `nightend`, `moonrise`, `moonset` |
-| `off_override 7:10` | lo stesso per lo spegnimento. I minuti possono superare 59: `6:70` vale 7:10, `23:70` vale 00:10 |
-| `on_override`, `off_override` | senza valore: torna l'ora configurata |
-| `on_offset_override 15`, `off_offset_override -10` | sostituisce l'offset del primo periodo, in minuti. Senza valore torna quello configurato |
-| `weekdays_override mon wed fri` | sostituisce i giorni della settimana (`sun mon tue wed thu fri sat`) |
-| `weekdays_override ` (con lo spazio finale) | nessun giorno: non parte mai |
-| `weekdays_override` (senza spazio) | tornano i giorni configurati |
-| `geo_override 9.19 45.46` | longitudine e latitudine per gli orari di sole e luna. Senza valori tornano quelle configurate |
+| `on_override 6:50` | replaces the switch-on time of the first period. Also accepts minutes from midnight (`410`), `6 50` and `dawn`, `dusk`, `solarnoon`, `sunrise`, `sunset`, `night`, `nightend`, `moonrise`, `moonset` |
+| `off_override 7:10` | the same for the switch-off time. Minutes can go above 59: `6:70` means 7:10, `23:70` means 00:10 |
+| `on_override`, `off_override` | with no value: the configured time comes back |
+| `on_offset_override 15`, `off_offset_override -10` | replaces the offset of the first period, in minutes. With no value the configured one comes back |
+| `weekdays_override mon wed fri` | replaces the days of the week (`sun mon tue wed thu fri sat`) |
+| `weekdays_override ` (with the trailing space) | no days: it never starts |
+| `weekdays_override` (with no space) | the configured days come back |
+| `geo_override 9.19 45.46` | longitude and latitude for the sun and moon times. With no values the configured ones come back |
 
-I comandi di questa tabella arrivati insieme sono applicati come un cambio solo, 0,1 secondi dopo l'ultimo.
+Commands from this table that arrive together are applied as one change, 0.1 seconds after the last one.
 
-### Tutto in un messaggio
+### Everything in one message
 
 ```js
 msg.payload = { command: "schedule", on: "6:50", off: "7:10", days: ["mon", "wed", "fri"] }
 ```
 
-- `on` e `off` accettano gli stessi valori di `on_override`.
-- `days` è un elenco o una stringa (`"mon wed fri"`). Un elenco vuoto significa nessun giorno.
-- Una chiave assente non cambia quell'impostazione; `null` toglie l'override e fa tornare il valore configurato.
-- Se un valore non è valido il comando è rifiutato per intero, con un errore nel debug.
+- `on` and `off` accept the same values as `on_override`.
+- `days` is a list or a string (`"mon wed fri"`). An empty list means no days.
+- A missing key leaves that setting unchanged; `null` removes the override and brings back the configured value.
+- If a value is not valid the whole command is rejected, with an error in the debug sidebar.
 
-### Stranezze ereditate dall'originale
+### Quirks inherited from the original
 
-- **`away` conta male:** `away 10` dura circa 5 minuti; con `hrs` o `days` dura circa tanti minuti quanto il numero indicato (`away 2 hrs`: 2 minuti). Inoltre non invia nulla da solo: cambia solo il messaggio che esce al cambio successivo, o ogni minuto con "Repeat".
-- Ogni messaggio in ingresso, anche non riconosciuto, fa ricalcolare lo stato e conta come un minuto per il Timeout e come un passo per un `timer` in corso.
-- Con Timeout a 1 minuto i comandi `on` e `off` si annullano subito.
-- Il primo controllo avviene 2 secondi dopo l'avvio e poi ogni 60 secondi: l'accensione può arrivare fino a 59 secondi dopo l'orario.
-- `manual` senza `on`/`off` blocca lo stato che c'era, quindi dato durante una fascia lascia acceso.
-- Nelle liste dei giorni del mese, "last" vuol dire che il giorno cade nello stesso blocco di 7 giorni dell'ultimo del mese (dal 29, oppure dal 22 in un febbraio di 28 giorni).
+- **`away` counts wrong:** `away 10` lasts about 5 minutes; with `hrs` or `days` it lasts about as many minutes as the number given (`away 2 hrs`: 2 minutes). It also sends nothing by itself: it only changes the message sent at the next change, or every minute with "Repeat".
+- Every incoming message, even an unknown one, makes the node work out its state again, and counts as one minute for the Timeout and as one step for a running `timer`.
+- With a Timeout of 1 minute the `on` and `off` commands are cancelled at once.
+- The first check happens 2 seconds after startup and then every 60 seconds: the switch-on can come up to 59 seconds after the set time.
+- `manual` without `on`/`off` freezes the state it finds, so when given inside an active period it leaves the output on.
+- In the lists of days of the month, "last" means that the day falls in the same block of 7 days as the last day of the month (from the 29th, or from the 22nd in a 28-day February).
 
-## Cosa cambia rispetto a bigtimer
+## What changes from bigtimer
 
 | | bigtimer | bigtimer-alt |
 |---|---|---|
-| `on_override`, `off_override`, `weekdays_override` inviati uno dopo l'altro | ogni comando è valutato da solo: con il nuovo inizio e la vecchia fine può uscire un ON e subito un OFF | valutati una volta sola: un solo messaggio, nessun ON intermedio |
-| Fascia a cavallo di mezzanotte | conta il giorno dell'ora attuale: se il giorno dopo è escluso l'OFF non parte; se il giorno prima era escluso si accende comunque da mezzanotte | la fascia appartiene al giorno in cui inizia |
-| Giorno tolto mentre la fascia è attiva | l'OFF non viene inviato | l'OFF viene inviato |
-| Orari di sole e luna | `suncalc` 1, ricalcolati ogni minuto | `suncalc` 2, calcolati una volta al giorno: circa un minuto prima, al massimo 4 alla latitudine di Milano |
-| Impostare orari e giorni | tre comandi | anche un comando unico |
-| Editor | un'unica pagina, orari a passi di 15 minuti, 48 righe di giorni speciali | quattro schede, orari al minuto, giorni speciali in liste da allungare con "add" |
+| `on_override`, `off_override`, `weekdays_override` sent one after the other | each command is evaluated alone: with the new start and the old end an ON can go out, followed at once by an OFF | evaluated once: one message, no ON in between |
+| Period that crosses midnight | the day of the current time counts: if the next day is excluded the OFF is not sent; if the day before was excluded it switches on anyway from midnight | the period belongs to the day it starts on |
+| Day removed while the period is active | the OFF is not sent | the OFF is sent |
+| Sun and moon times | `suncalc` 1, worked out every minute | `suncalc` 2, worked out once a day: about one minute earlier, at most 4 at the latitude of Milan |
+| Setting times and days | three commands | also a single command |
+| Editor | one page, times in steps of 15 minutes, 48 rows of special days | four tabs, times to the minute, special days in lists that grow with "add" |
 
-Rispetto alla 2.7.5, la 2.8.6 aggiunge `away`, corregge i giorni esclusi dal 7 al 12 e cambia alcuni testi di stato e l'uscita 2. Sull'uscita 1 con `auto`, `manual` e i tre override il comportamento è lo stesso.
+Compared with 2.7.5, version 2.8.6 adds `away`, fixes excluded days 7 to 12 and changes some status texts and output 2. On output 1 with `auto`, `manual` and the three overrides the behaviour is the same.
 
-## Formato dei dati
+## Data format
 
-I giorni speciali restano nei campi dell'originale (`day1`..`day12`, `d1`..`d5`, `xday1`..`xday12`, `xd1`..`xd6`): le liste dell'editor sono solo un modo diverso di mostrarli. Un nodo salvato dal nuovo editor continua a funzionare se riportato al tipo `bigtimer`; un orario che non è multiplo di 15 minuti funziona, ma l'editor originale non sa mostrarlo.
+Special days stay in the fields of the original (`day1`..`day12`, `d1`..`d5`, `xday1`..`xday12`, `xd1`..`xd6`): the lists in the editor are only a different way to show them. A node saved by the new editor keeps working when moved back to the `bigtimer` type; a time that is not a multiple of 15 minutes works, but the original editor cannot show it.
 
-L'editor scrive un campo solo se lo si è cambiato. Aprendo e chiudendo un nodo salvato da una versione vecchia vengono aggiunti soltanto i campi che gli mancavano (`comment`, `startoff2`, `randon1`...), vuoti.
+The editor writes a field only if you changed it. Opening and closing a node saved by an old version adds only the fields it was missing (`comment`, `startoff2`, `randon1`...), empty.
 
-## Passare un flusso al nuovo nodo
+## Moving a flow to the new node
 
 ```bash
-node tools/migrate-flows.js flows.json                          # scrive flows.bigtimer-alt.json
-node tools/migrate-flows.js flows.json --only "Luci giardino"   # solo alcuni nodi, per nome o id
-node tools/migrate-flows.js flows.bigtimer-alt.json --back      # torna a bigtimer
+node tools/migrate-flows.js flows.json                          # writes flows.bigtimer-alt.json
+node tools/migrate-flows.js flows.json --only "Garden lights"   # only some nodes, by name or id
+node tools/migrate-flows.js flows.bigtimer-alt.json --back      # back to bigtimer
 ```
 
-Lo script lavora su una copia e cambia solo il campo `type`. Segnala i nodi con il messaggio OFF vuoto.
+The script works on a copy and changes only the `type` field. It reports the nodes with an empty OFF message.
 
-Lo script e le prove qui sotto stanno nel repository, non nel pacchetto npm: quello contiene solo il nodo, `lib/`, l'icona e gli esempi (vedi `.npmignore`).
+The script and the tests below are in the repository, not in the npm package: that holds only the node, `lib/`, the icon and the examples (see `.npmignore`).
 
-## Prove
+## Tests
 
 ```bash
 npm install --no-package-lock
 npm test
 ```
 
-| | Cosa controlla |
+| | What it checks |
 |---|---|
-| `node test/sim.js [--show]` | scenari di un'irrigazione comandata da messaggi, con orologio finto: comportamento conservato, difetti corretti, comando `schedule` |
-| `node test/sim.js test/legacy/bigtimer-2.8.6-gablau.2.js` | gli stessi scenari sul nodo originale: fallisce dove il comportamento è stato cambiato apposta |
-| `node --test test/core.test.js test/sun.test.js` | la logica da sola, passando la data a mano; gli orari di sole e luna |
-| `node test/parity.js [scenari] [seme]` | scenari casuali sul nodo originale e sul nuovo: uscite e status devono essere identici, istante per istante |
+| `node test/sim.js [--show]` | scenarios of a timer whose schedule is set by messages, with a fake clock: behaviour kept, defects fixed, the `schedule` command |
+| `node test/sim.js test/legacy/bigtimer-2.8.6-gablau.2.js` | the same scenarios on the original node: it fails where the behaviour was changed on purpose |
+| `node --test test/core.test.js test/sun.test.js` | the logic alone, with the date passed in by hand; the sun and moon times |
+| `node test/parity.js [scenarios] [seed]` | random scenarios on the original node and on the new one: outputs and status must be identical, instant by instant |
 
-`parity.js` fa due confronti per scenario. Nel primo il nuovo nodo gira in modalità `legacy` (`legacy: true` nella configurazione, non presente nell'editor), che spegne le correzioni e usa `suncalc` 1: deve essere uguale all'originale in ogni caso. Nel secondo gira normalmente, su scenari con tutti i giorni attivi, orari fissi e senza comandi di override: le correzioni non devono cambiare nient'altro.
+`parity.js` makes two comparisons per scenario. In the first the new node runs in `legacy` mode (`legacy: true` in the configuration, not available in the editor), which turns off the fixes and uses `suncalc` 1: it must match the original in every case. In the second it runs normally, on scenarios with all days active, fixed times and no override commands: the fixes must change nothing else.
 
-`suncalc` 1 è installato solo per le prove, col nome `suncalc-v1`.
+`suncalc` 1 is installed only for the tests, under the name `suncalc-v1`.
 
-### Scorecard di Node-RED
+### Node-RED scorecard
 
 ```bash
 npx node-red-dev validate -p .
 ```
 
-Controlla i requisiti della [Flow Library](https://nodered.org/blog/2022/01/31/introducing-scorecard): licenza, `repository`, nome con scope, keyword, versioni dichiarate, nomi dei nodi unici, esempi, dipendenze.
+It checks the requirements of the [Flow Library](https://nodered.org/blog/2022/01/31/introducing-scorecard): licence, `repository`, scoped name, keywords, declared versions, unique node names, examples, dependencies.
 
-## Struttura
+## Structure
 
-| File | Contenuto |
+| File | Content |
 |---|---|
-| `lib/core.js` | `step(stato, adesso, payload)`: tutta la logica, senza Node-RED e senza orologio |
-| `lib/commands.js` | comandi in ingresso |
-| `lib/sun.js` | orari di sole e luna |
-| `bigtimer-alt.js` | timer, ingresso, uscite, raggruppamento degli override |
-| `bigtimer-alt.html` | editor e help |
-| `examples/` | flussi di esempio |
-| `test/legacy/` | il nodo originale, usato come riferimento dalle prove |
+| `lib/core.js` | `step(state, now, payload)`: all the logic, without Node-RED and without a clock |
+| `lib/commands.js` | incoming commands |
+| `lib/sun.js` | sun and moon times |
+| `bigtimer-alt.js` | timers, input, outputs, grouping of the overrides |
+| `bigtimer-alt.html` | editor and help |
+| `examples/` | example flows |
+| `test/legacy/` | the original node, used as the reference by the tests |
 
-## Licenza
+## Licence
 
-MIT, come l'originale. Logica e comandi derivano da bigtimer, © Peter Scargill.
+MIT, like the original. Logic and commands derive from bigtimer, © Peter Scargill.
