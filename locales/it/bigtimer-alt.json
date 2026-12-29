@@ -1,0 +1,151 @@
+{
+  "bigtimer-alt": {
+    "tab": {
+      "schedule": "Orari",
+      "days": "Giorni",
+      "output": "Uscita",
+      "options": "Opzioni"
+    },
+    "label": {
+      "name": "Nome",
+      "onTime": "Accensione",
+      "offTime": "Spegnimento",
+      "onTime2": "Accensione 2",
+      "offTime2": "Spegnimento 2",
+      "offset": "offset",
+      "offsetUnit": "min",
+      "random": "casuale",
+      "period2": "Secondo periodo nello stesso giorno",
+      "randomAll": "Rendi casuali tutti gli offset",
+      "weekdays": "Giorni",
+      "months": "Mesi",
+      "odd": "Salta i giorni dispari del mese",
+      "even": "Salta i giorni pari",
+      "specialDays": "Giorni speciali",
+      "includeDates": "Attivo anche in queste date, qualunque siano il giorno della settimana e il mese",
+      "includeWeekdays": "Attivo anche in questi giorni della settimana del mese",
+      "excludeDates": "Mai attivo in queste date",
+      "excludeWeekdays": "Mai attivo in questi giorni della settimana del mese",
+      "topic": "Topic",
+      "onMessage": "Messaggio ON",
+      "offMessage": "Messaggio OFF",
+      "onText": "Testo ON",
+      "offText": "Testo OFF",
+      "repeat": "Ripeti l'uscita 1 ogni minuto",
+      "atStart": "Invia lo stato attuale all'avvio",
+      "suspend": "Sospendi: lo stato si aggiorna ma non viene inviato nulla",
+      "timeout": "Timeout",
+      "timeoutUnit": "minuti prima che un on/off manuale torni al programma",
+      "latitude": "Latitudine",
+      "longitude": "Longitudine",
+      "clockShift": "Correzione ora",
+      "clockShiftUnit": "ore aggiunte all'orologio di sistema (di norma 0)",
+      "comment": "Commento"
+    },
+    "placeholder": {
+      "name": "Nome",
+      "topic": "msg.topic delle uscite 1 e 3",
+      "onMessage": "payload inviato sull'uscita 1 all'accensione",
+      "offMessage": "payload inviato sull'uscita 1 allo spegnimento",
+      "onText": "testo sull'uscita 3 all'accensione",
+      "offText": "testo sull'uscita 3 allo spegnimento"
+    },
+    "note": {
+      "offset": "Un offset sposta l'orario di quei minuti, in avanti (+) o indietro (-). Con \"casuale\" lo spostamento viene estratto di nuovo ogni volta, tra 0 e l'offset.",
+      "emptyMessage": "Un messaggio vuoto non viene inviato: con il messaggio OFF vuoto l'uscita 1 non spegne mai nulla.",
+      "place": "Servono per alba, tramonto, crepuscoli e orari della luna."
+    },
+    "time": {
+      "at": "Alle",
+      "dawn": "Alba",
+      "dusk": "Crepuscolo",
+      "solarNoon": "Mezzogiorno solare",
+      "sunrise": "Sorgere del sole",
+      "sunset": "Tramonto",
+      "night": "Notte",
+      "nightEnd": "Fine della notte",
+      "moonrise": "Sorgere della luna",
+      "moonset": "Tramonto della luna",
+      "afterStart": "Dopo l'accensione",
+      "oneMinute": "1 minuto",
+      "minutes": "__count__ minuti"
+    },
+    "weekdayShort": {
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mer",
+      "thu": "Gio",
+      "fri": "Ven",
+      "sat": "Sab",
+      "sun": "Dom"
+    },
+    "monthShort": {
+      "jan": "Gen",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "Mag",
+      "jun": "Giu",
+      "jul": "Lug",
+      "aug": "Ago",
+      "sep": "Set",
+      "oct": "Ott",
+      "nov": "Nov",
+      "dec": "Dic"
+    },
+    "weekday": {
+      "1": "domenica",
+      "2": "lunedì",
+      "3": "martedì",
+      "4": "mercoledì",
+      "5": "giovedì",
+      "6": "venerdì",
+      "7": "sabato"
+    },
+    "month": {
+      "1": "gennaio",
+      "2": "febbraio",
+      "3": "marzo",
+      "4": "aprile",
+      "5": "maggio",
+      "6": "giugno",
+      "7": "luglio",
+      "8": "agosto",
+      "9": "settembre",
+      "10": "ottobre",
+      "11": "novembre",
+      "12": "dicembre"
+    },
+    "week": {
+      "1": "il primo",
+      "2": "il secondo",
+      "3": "il terzo",
+      "4": "il quarto",
+      "5": "il quinto",
+      "0": "l'ultimo",
+      "1_sunday": "la prima",
+      "2_sunday": "la seconda",
+      "3_sunday": "la terza",
+      "4_sunday": "la quarta",
+      "5_sunday": "la quinta",
+      "0_sunday": "l'ultima"
+    },
+    "list": {
+      "add": "aggiungi",
+      "remove": "rimuovi",
+      "none": "nessuno",
+      "full": "raggiunto il massimo di __max__",
+      "weekdayRow": "__week__ __weekday__ del mese"
+    },
+    "port": {
+      "input": "Comandi facoltativi",
+      "output1": "messaggio al cambio di stato",
+      "output2": "stato, ogni minuto",
+      "output3": "testo per voce o log"
+    },
+    "errors": {
+      "scheduleTime": "schedule: orario \"__key__\" non valido: __value__",
+      "scheduleDay": "schedule: giorno non valido: __days__"
+    }
+  }
+}

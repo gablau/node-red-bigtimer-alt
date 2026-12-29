@@ -1,0 +1,182 @@
+<script type="text/html" data-help-name="bigtimer-alt">
+  <p>Turns something on and off at set times, on chosen days, with manual overrides.</p>
+  <p>A rewrite of <b>bigtimer</b>: same saved settings, commands and outputs. An existing
+  bigtimer node keeps working when its type is changed to <code>bigtimer-alt</code>.</p>
+
+  <h3>Inputs</h3>
+  <dl class="message-properties">
+    <dt class="optional">payload <span class="property-type">string | number | object</span></dt>
+    <dd>a command, see <i>Commands</i> below. The node needs no input to follow its schedule.</dd>
+  </dl>
+
+  <h3>Outputs</h3>
+  <ol class="node-ports">
+    <li>Command
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt>
+        <dd>the ON or OFF message. Sent when the state changes, after each command and, with
+          <i>Send the current state at startup</i>, two seconds after the flow starts. With
+          <i>Repeat</i>, every minute too. An empty ON or OFF message is never sent.</dd>
+        <dt>topic <span class="property-type">string</span></dt>
+        <dd>the configured topic</dd>
+        <dt>value <span class="property-type">number</span></dt>
+        <dd>0 off, 1 on (first period), 2 on (second period)</dd>
+        <dt>state <span class="property-type">string</span></dt>
+        <dd><code>auto</code>, or <code>on</code> / <code>off</code> during a manual override</dd>
+      </dl>
+      Also <code>autoState</code>, <code>manualState</code>, <code>temporaryManual</code>,
+      <code>permanentManual</code>, <code>timeout</code>, <code>timer</code>, <code>duration</code>
+      (minutes to the next change), <code>now</code> (minutes from midnight), <code>stamp</code>
+      and <code>extState</code> (the text shown under the node).
+    </li>
+    <li>Status, every minute
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">number</span></dt>
+        <dd>1 on, 0 off</dd>
+        <dt>topic <span class="property-type">string</span></dt>
+        <dd><code>status</code></dd>
+        <dt>state <span class="property-type">string</span></dt>
+        <dd><code>ON</code> or <code>OFF</code> followed by <code>Auto</code>, <code>Override</code>,
+          <code>Manual</code> or <code>Stopped</code>; <code>AWAY</code> while away</dd>
+        <dt>time <span class="property-type">string</span></dt>
+        <dd>time to the next change, like <code>01hrs 20mins</code></dd>
+        <dt>start, end, start2, end2 <span class="property-type">number</span></dt>
+        <dd>the periods in use, in minutes from midnight, offsets included</dd>
+        <dt>dawn, sunrise, solarNoon, sunset, dusk, night, nightEnd, moonrise, moonset <span class="property-type">number</span></dt>
+        <dd>today's times in minutes from midnight</dd>
+        <dt>onOverride, offOverride, onOffsetOverride, offOffsetOverride, weekdaysOverride <span class="property-type">number</span></dt>
+        <dd>the overrides in use, <code>-1</code> when there is none</dd>
+      </dl>
+      Also <code>name</code>, <code>lat</code>, <code>lon</code>, <code>now</code>, <code>timer</code>,
+      <code>duration</code>, <code>stamp</code>, <code>extState</code> and <code>reference</code>.
+      Nothing is sent on a day with no schedule, unless the node is in manual, nor while
+      the message for the current state (ON or OFF) is empty, unless <i>Repeat</i> is set.
+    </li>
+    <li>Text
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt>
+        <dd>the ON or OFF text, at each change and after each command. For a log or for speech.</dd>
+      </dl>
+    </li>
+  </ol>
+
+  <h3>Schedule</h3>
+  <p>The output is on from the <b>On time</b> to the <b>Off time</b>. A time is a clock time, a
+  sun or moon event (dawn, sunrise, solar noon, sunset, dusk, night, night end, moonrise,
+  moonset) or, for the off time, a number of minutes after the start.</p>
+  <p>An <b>offset</b> moves the time by that many minutes, later (+) or earlier (-): sunset with
+  -15 is a quarter of an hour before sunset. With <b>random</b> the shift is drawn again for
+  each change, between 0 and the offset.</p>
+  <p>If the off time is earlier than the on time the period crosses midnight. It belongs to the
+  day it starts on: a period from 23:00 to 01:00 on Mondays runs until 01:00 on Tuesday.</p>
+  <p>A <b>second period</b> in the same day has its own times and offsets.</p>
+  <p>The clock is checked two seconds after the flow starts and then every minute, so a
+  change can come up to a minute after the set time.</p>
+
+  <h3>Days</h3>
+  <p>The schedule runs on the ticked weekdays of the ticked months. Then, in this order:</p>
+  <ol>
+    <li>dates and weekdays of the month under <i>Run also</i> are added, whatever the weekday and month;</li>
+    <li>dates and weekdays of the month under <i>Never run</i> are removed;</li>
+    <li>odd or even days of the month are removed, if asked.</li>
+  </ol>
+  <p>"The first Monday" is the Monday that falls in days 1 to 7, "the second" in days 8 to 14
+  and so on. "Last" follows the original rule: the weekday must fall in the same 7-day block
+  as the last day of the month (from the 29th, or from the 22nd in a 28-day February).</p>
+
+  <h3>Options</h3>
+  <ul>
+    <li><b>Suspend</b>: the status keeps updating but nothing is sent.</li>
+    <li><b>Timeout</b>: minutes after which a temporary <code>on</code> or <code>off</code> ends.</li>
+    <li><b>Latitude, longitude</b>: the place for sun and moon times.</li>
+    <li><b>Clock shift</b>: hours added to the system clock. Normally 0.</li>
+  </ul>
+
+  <h3>Commands</h3>
+  <p>Text in <code>msg.payload</code>, upper or lower case. Except for <code>quiet</code> and
+  <code>away</code>, a command also makes the node send its current state again.</p>
+  <dl class="message-properties">
+    <dt>on, 1</dt>
+    <dd>on now. Temporary: it ends at the next schedule change or after the timeout.</dd>
+    <dt>off, 0</dt>
+    <dd>off now, temporary in the same way</dd>
+    <dt>toggle</dt>
+    <dd>the opposite of the current state, temporary in the same way</dd>
+    <dt>manual</dt>
+    <dd>the schedule is ignored and the output stays as it is until <code>auto</code>.
+      <code>manual on</code> and <code>manual off</code> also set the state.</dd>
+    <dt>auto, default</dt>
+    <dd>back to the schedule. Ends <code>on</code>, <code>off</code>, <code>manual</code>,
+      <code>stop</code>, <code>quiet</code> and <code>timer</code>; time and day overrides stay.</dd>
+    <dt>stop</dt>
+    <dd>off now and until <code>auto</code>. No more texts on output 3.</dd>
+    <dt>quiet</dt>
+    <dd>the schedule goes on, but without texts on output 3 and without repeats, until <code>auto</code></dd>
+    <dt>sync</dt>
+    <dd>sends the current state again, nothing else</dd>
+    <dt>timer N, timer N m</dt>
+    <dd>on for N seconds, or N minutes with <code>m</code>, then back to the schedule.
+      <code>timer 0</code> cancels it.</dd>
+    <dt>timeoff N, timeoff N m</dt>
+    <dd>off for N seconds or minutes, then back to the schedule</dd>
+    <dt>on_override T, off_override T</dt>
+    <dd>replaces the on or off time of the first period. T is <code>6:50</code>, minutes from
+      midnight (<code>410</code>) or <code>dawn</code>, <code>dusk</code>, <code>solarnoon</code>,
+      <code>sunrise</code>, <code>sunset</code>, <code>night</code>, <code>nightend</code>,
+      <code>moonrise</code>, <code>moonset</code>. Minutes may exceed 59: <code>6:70</code> is 7:10.
+      Without T the configured time returns.</dd>
+    <dt>on_offset_override N, off_offset_override N</dt>
+    <dd>replaces the offset of the first period, in minutes. Without N the configured one returns.</dd>
+    <dt>weekdays_override D D ...</dt>
+    <dd>replaces the weekdays: <code>weekdays_override mon wed fri</code>. With a space and
+      nothing after it, no day at all. Without space and days, the configured days return.</dd>
+    <dt>geo_override LON LAT</dt>
+    <dd>replaces the place for sun and moon times. Without values the configured one returns.</dd>
+    <dt>away N, away N hrs, away N days</dt>
+    <dd>while away the OFF message is sent where the ON message would be. Kept as in bigtimer,
+      where the count is wrong: <code>away 10</code> lasts about 5 minutes, and with
+      <code>hrs</code> or <code>days</code> about as many minutes as the number given.</dd>
+  </dl>
+  <p>Overrides, manual and stop live in memory: after a restart or a deploy the node is back
+  to its configuration.</p>
+  <p>As in bigtimer, every incoming message counts as one minute for the timeout and as one
+  step for a running <code>timer</code>.</p>
+
+  <h4>A schedule in one message</h4>
+  <pre>msg.payload = {
+  command: "schedule",
+  on: "6:50",
+  off: "7:10",
+  days: ["mon", "wed", "fri"]
+}</pre>
+  <p><code>on</code> and <code>off</code> take the same values as <code>on_override</code>;
+  <code>days</code> is a list or a string like <code>"mon wed fri"</code>, and an empty list means
+  no day. A key left out is not changed; <code>null</code> removes that override. If a value
+  is not valid the whole command is rejected with an error.</p>
+
+  <h3>Status under the node</h3>
+  <ul>
+    <li><b>green</b> on, <b>blue</b> off and following the schedule, with the time to the next change</li>
+    <li><b>red</b> off by a manual command, or off while suspended</li>
+    <li><b>black</b> "No action today" or "STOPPED"</li>
+    <li>a <b>ring</b> instead of a dot: a time, offset or weekday override is in use</li>
+  </ul>
+
+  <h3>Differences from bigtimer</h3>
+  <ul>
+    <li>Override commands that arrive together are applied as one, 0.1 s after the last:
+      one message on the outputs instead of one per command, and no brief ON while only the
+      new start time is known.</li>
+    <li>A period that crosses midnight belongs to the day it starts on. bigtimer looks at the
+      day of the current time: it skips the OFF when the next day is not selected and it turns
+      on at midnight after a day that is not selected.</li>
+    <li>The OFF that closes a period is always sent, also when the day was removed meanwhile.</li>
+    <li>Sun and moon times come from suncalc 2: about one minute earlier than in bigtimer.</li>
+  </ul>
+
+  <h3>References</h3>
+  <ul>
+    <li>Import &rarr; Examples has five flows for this node.</li>
+    <li><a href="https://tech.scargill.net/big-timer/" target="_blank">The original BigTimer</a> by Peter Scargill.</li>
+  </ul>
+</script>

@@ -24,6 +24,14 @@ Five example flows are in Import → Examples → `@gablau/bigtimer-alt`:
 | 4 - Sunset to sunrise | sunset and sunrise with offsets, `geo_override` |
 | 5 - Special days | working days with added and excluded dates |
 
+## Languages
+
+The editor, the help and the error messages are in English and Italian. Node-RED uses the language of the browser for the editor and the one of the runtime (`lang` in `settings.js`) for the errors in the log; any other language gets English.
+
+The status text under the node and the fields of the output messages are the same in every language, because flows can read them.
+
+To add a language, copy `locales/en-US` to `locales/<code>` (for example `locales/de`) and translate the two files in it. `npm test` reports any entry that is missing.
+
 ## Outputs
 
 | Output | When | Content |
@@ -128,7 +136,7 @@ node tools/migrate-flows.js flows.bigtimer-alt.json --back      # back to bigtim
 
 The script works on a copy and changes only the `type` field. It reports the nodes with an empty OFF message.
 
-The script and the tests below are in the repository, not in the npm package: that holds only the node, `lib/`, the icon and the examples (see `.npmignore`).
+The script and the tests below are in the repository, not in the npm package: that holds only the node, `lib/`, the translations, the icon and the examples (see `.npmignore`).
 
 ## Tests
 
@@ -141,7 +149,7 @@ npm test
 |---|---|
 | `node test/sim.js [--show]` | scenarios of a timer whose schedule is set by messages, with a fake clock: behaviour kept, defects fixed, the `schedule` command |
 | `node test/sim.js test/legacy/bigtimer-2.8.6-gablau.2.js` | the same scenarios on the original node: it fails where the behaviour was changed on purpose |
-| `node --test test/core.test.js test/sun.test.js` | the logic alone, with the date passed in by hand; the sun and moon times |
+| `node --test test/core.test.js test/sun.test.js test/i18n.test.js` | the logic alone, with the date passed in by hand; the sun and moon times; the translations (same entries in every language, no key missing) |
 | `node test/parity.js [scenarios] [seed]` | random scenarios on the original node and on the new one: outputs and status must be identical, instant by instant |
 
 `parity.js` makes two comparisons per scenario. In the first the new node runs in `legacy` mode (`legacy: true` in the configuration, not available in the editor), which turns off the fixes and uses `suncalc` 1: it must match the original in every case. In the second it runs normally, on scenarios with all days active, fixed times and no override commands: the fixes must change nothing else.
@@ -164,7 +172,8 @@ It checks the requirements of the [Flow Library](https://nodered.org/blog/2022/0
 | `lib/commands.js` | incoming commands |
 | `lib/sun.js` | sun and moon times |
 | `bigtimer-alt.js` | timers, input, outputs, grouping of the overrides |
-| `bigtimer-alt.html` | editor and help |
+| `bigtimer-alt.html` | editor |
+| `locales/<language>/` | texts of the editor and error messages (`bigtimer-alt.json`), help (`bigtimer-alt.html`) |
 | `examples/` | example flows |
 | `test/legacy/` | the original node, used as the reference by the tests |
 

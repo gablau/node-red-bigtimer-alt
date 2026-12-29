@@ -19,6 +19,13 @@ module.exports = function (RED) {
     const legacy = n.legacy === true;
     const state = createState(n, { legacy });
 
+    // Errors of the core that have an entry in the message catalog are shown
+    // in the language of the runtime.
+    function localise(err) {
+      if (err && err.key) err.message = RED._('bigtimer-alt.errors.' + err.key, err.values);
+      return err;
+    }
+
     let settle = null;       // timer of a pending burst
     let settleSince = 0;
 
@@ -36,7 +43,7 @@ module.exports = function (RED) {
 
     // Evaluations started by a timer: an exception here would otherwise stop Node-RED.
     function evaluateFromTimer() {
-      try { evaluate(undefined); } catch (err) { node.error(err); }
+      try { evaluate(undefined); } catch (err) { node.error(localise(err)); }
     }
 
     function onTick() {
@@ -57,6 +64,7 @@ module.exports = function (RED) {
         }
         if (done) done();
       } catch (err) {
+        localise(err);
         if (done) done(err); else node.error(err, msg);
       }
     });

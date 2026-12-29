@@ -1,0 +1,145 @@
+{
+  "bigtimer-alt": {
+    "tab": {
+      "schedule": "Schedule",
+      "days": "Days",
+      "output": "Output",
+      "options": "Options"
+    },
+    "label": {
+      "name": "Name",
+      "onTime": "On time",
+      "offTime": "Off time",
+      "onTime2": "On time 2",
+      "offTime2": "Off time 2",
+      "offset": "offset",
+      "offsetUnit": "min",
+      "random": "random",
+      "period2": "Second on/off period in the same day",
+      "randomAll": "Randomise all offsets",
+      "weekdays": "Weekdays",
+      "months": "Months",
+      "odd": "Skip odd days of the month",
+      "even": "Skip even days",
+      "specialDays": "Special days",
+      "includeDates": "Run also on these dates, whatever the weekday and month",
+      "includeWeekdays": "Run also on these weekdays of the month",
+      "excludeDates": "Never run on these dates",
+      "excludeWeekdays": "Never run on these weekdays of the month",
+      "topic": "Topic",
+      "onMessage": "ON message",
+      "offMessage": "OFF message",
+      "onText": "ON text",
+      "offText": "OFF text",
+      "repeat": "Repeat output 1 every minute",
+      "atStart": "Send the current state at startup",
+      "suspend": "Suspend: keep the status but send nothing",
+      "timeout": "Timeout",
+      "timeoutUnit": "minutes before a manual on/off goes back to the schedule",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "clockShift": "Clock shift",
+      "clockShiftUnit": "hours added to the system clock (normally 0)",
+      "comment": "Comment"
+    },
+    "placeholder": {
+      "name": "Name",
+      "topic": "msg.topic of outputs 1 and 3",
+      "onMessage": "payload sent on output 1 when turning on",
+      "offMessage": "payload sent on output 1 when turning off",
+      "onText": "text on output 3 when turning on",
+      "offText": "text on output 3 when turning off"
+    },
+    "note": {
+      "offset": "An offset moves the time by that many minutes, later (+) or earlier (-). With \"random\" the shift is drawn again each time, between 0 and the offset.",
+      "emptyMessage": "An empty message is not sent: with an empty OFF message output 1 never turns anything off.",
+      "place": "Used for dawn, dusk, sunrise, sunset and moon times."
+    },
+    "time": {
+      "at": "At",
+      "dawn": "Dawn",
+      "dusk": "Dusk",
+      "solarNoon": "Solar noon",
+      "sunrise": "Sunrise",
+      "sunset": "Sunset",
+      "night": "Night",
+      "nightEnd": "Night end",
+      "moonrise": "Moonrise",
+      "moonset": "Moonset",
+      "afterStart": "After the start",
+      "oneMinute": "1 minute",
+      "minutes": "__count__ minutes"
+    },
+    "weekdayShort": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "monthShort": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
+    "weekday": {
+      "1": "Sunday",
+      "2": "Monday",
+      "3": "Tuesday",
+      "4": "Wednesday",
+      "5": "Thursday",
+      "6": "Friday",
+      "7": "Saturday"
+    },
+    "month": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "week": {
+      "1": "first",
+      "2": "second",
+      "3": "third",
+      "4": "fourth",
+      "5": "fifth",
+      "0": "last"
+    },
+    "list": {
+      "add": "add",
+      "remove": "remove",
+      "none": "none",
+      "full": "maximum of __max__ reached",
+      "weekdayRow": "the __week__ __weekday__ of the month"
+    },
+    "port": {
+      "input": "Optional overrides",
+      "output1": "one-off message",
+      "output2": "outputs every minute",
+      "output3": "speech/log output"
+    },
+    "errors": {
+      "scheduleTime": "schedule: invalid \"__key__\" time: __value__",
+      "scheduleDay": "schedule: invalid day: __days__"
+    }
+  }
+}

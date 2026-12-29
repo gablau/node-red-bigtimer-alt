@@ -1,0 +1,186 @@
+<script type="text/html" data-help-name="bigtimer-alt">
+  <p>Accende e spegne qualcosa a orari fissati, nei giorni scelti, con comandi manuali.</p>
+  <p>È una riscrittura di <b>bigtimer</b>: stesse impostazioni salvate, stessi comandi e stesse
+  uscite. Un nodo bigtimer esistente continua a funzionare se gli si cambia il tipo in
+  <code>bigtimer-alt</code>.</p>
+
+  <h3>Ingressi</h3>
+  <dl class="message-properties">
+    <dt class="optional">payload <span class="property-type">string | number | object</span></dt>
+    <dd>un comando, vedi <i>Comandi</i> più sotto. Per seguire il programma il nodo non ha bisogno di ingressi.</dd>
+  </dl>
+
+  <h3>Uscite</h3>
+  <ol class="node-ports">
+    <li>Comando
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt>
+        <dd>il messaggio ON o OFF. Inviato quando lo stato cambia, dopo ogni comando e, con
+          <i>Invia lo stato attuale all'avvio</i>, due secondi dopo l'avvio del flusso. Con
+          <i>Ripeti</i>, anche ogni minuto. Un messaggio ON o OFF vuoto non viene mai inviato.</dd>
+        <dt>topic <span class="property-type">string</span></dt>
+        <dd>il topic configurato</dd>
+        <dt>value <span class="property-type">number</span></dt>
+        <dd>0 spento, 1 acceso (primo periodo), 2 acceso (secondo periodo)</dd>
+        <dt>state <span class="property-type">string</span></dt>
+        <dd><code>auto</code>, oppure <code>on</code> / <code>off</code> durante un comando manuale</dd>
+      </dl>
+      Inoltre <code>autoState</code>, <code>manualState</code>, <code>temporaryManual</code>,
+      <code>permanentManual</code>, <code>timeout</code>, <code>timer</code>, <code>duration</code>
+      (minuti al prossimo cambio), <code>now</code> (minuti da mezzanotte), <code>stamp</code>
+      ed <code>extState</code> (il testo mostrato sotto il nodo).
+    </li>
+    <li>Stato, ogni minuto
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">number</span></dt>
+        <dd>1 acceso, 0 spento</dd>
+        <dt>topic <span class="property-type">string</span></dt>
+        <dd><code>status</code></dd>
+        <dt>state <span class="property-type">string</span></dt>
+        <dd><code>ON</code> oppure <code>OFF</code> seguito da <code>Auto</code>, <code>Override</code>,
+          <code>Manual</code> o <code>Stopped</code>; <code>AWAY</code> durante un'assenza</dd>
+        <dt>time <span class="property-type">string</span></dt>
+        <dd>tempo al prossimo cambio, per esempio <code>01hrs 20mins</code></dd>
+        <dt>start, end, start2, end2 <span class="property-type">number</span></dt>
+        <dd>i periodi in uso, in minuti da mezzanotte, offset compresi</dd>
+        <dt>dawn, sunrise, solarNoon, sunset, dusk, night, nightEnd, moonrise, moonset <span class="property-type">number</span></dt>
+        <dd>gli orari di oggi in minuti da mezzanotte</dd>
+        <dt>onOverride, offOverride, onOffsetOverride, offOffsetOverride, weekdaysOverride <span class="property-type">number</span></dt>
+        <dd>gli override in uso, <code>-1</code> quando non ce ne sono</dd>
+      </dl>
+      Inoltre <code>name</code>, <code>lat</code>, <code>lon</code>, <code>now</code>, <code>timer</code>,
+      <code>duration</code>, <code>stamp</code>, <code>extState</code> e <code>reference</code>.
+      Non viene inviato nulla in un giorno senza programma, a meno che il nodo sia in manuale,
+      né finché il messaggio dello stato attuale (ON o OFF) è vuoto, a meno che sia attivo <i>Ripeti</i>.
+    </li>
+    <li>Testo
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt>
+        <dd>il testo ON o OFF, a ogni cambio e dopo ogni comando. Per un log o una sintesi vocale.</dd>
+      </dl>
+    </li>
+  </ol>
+
+  <h3>Orari</h3>
+  <p>L'uscita è accesa dall'ora di <b>Accensione</b> a quella di <b>Spegnimento</b>. Un orario è
+  un'ora dell'orologio, un evento del sole o della luna (alba, sorgere del sole, mezzogiorno
+  solare, tramonto, crepuscolo, notte, fine della notte, sorgere e tramonto della luna) oppure,
+  per lo spegnimento, un numero di minuti dopo l'accensione.</p>
+  <p>Un <b>offset</b> sposta l'orario di quei minuti, in avanti (+) o indietro (-): tramonto con
+  -15 è un quarto d'ora prima del tramonto. Con <b>casuale</b> lo spostamento viene estratto di
+  nuovo a ogni cambio, tra 0 e l'offset.</p>
+  <p>Se lo spegnimento viene prima dell'accensione il periodo passa la mezzanotte. Appartiene al
+  giorno in cui inizia: un periodo dalle 23:00 alle 01:00 del lunedì dura fino alle 01:00 di martedì.</p>
+  <p>Un <b>secondo periodo</b> nello stesso giorno ha i propri orari e offset.</p>
+  <p>L'orologio viene controllato due secondi dopo l'avvio del flusso e poi ogni minuto, quindi
+  un cambio può arrivare fino a un minuto dopo l'orario impostato.</p>
+
+  <h3>Giorni</h3>
+  <p>Il programma è attivo nei giorni della settimana spuntati dei mesi spuntati. Poi, in quest'ordine:</p>
+  <ol>
+    <li>si aggiungono le date e i giorni della settimana del mese sotto <i>Attivo anche</i>, qualunque siano il giorno della settimana e il mese;</li>
+    <li>si tolgono le date e i giorni della settimana del mese sotto <i>Mai attivo</i>;</li>
+    <li>si tolgono i giorni dispari o pari del mese, se richiesto.</li>
+  </ol>
+  <p>"Il primo lunedì" è il lunedì che cade nei giorni da 1 a 7, "il secondo" nei giorni da 8 a 14
+  e così via. "L'ultimo" segue la regola dell'originale: il giorno deve cadere nello stesso blocco
+  di 7 giorni dell'ultimo giorno del mese (dal 29, oppure dal 22 in un febbraio di 28 giorni).</p>
+
+  <h3>Opzioni</h3>
+  <ul>
+    <li><b>Sospendi</b>: lo stato continua ad aggiornarsi ma non viene inviato nulla.</li>
+    <li><b>Timeout</b>: minuti dopo i quali finisce un <code>on</code> o un <code>off</code> temporaneo.</li>
+    <li><b>Latitudine, longitudine</b>: il luogo per gli orari di sole e luna.</li>
+    <li><b>Correzione ora</b>: ore aggiunte all'orologio di sistema. Di norma 0.</li>
+  </ul>
+
+  <h3>Comandi</h3>
+  <p>Testo in <code>msg.payload</code>, maiuscolo o minuscolo. Tranne <code>quiet</code> e
+  <code>away</code>, un comando fa anche inviare di nuovo lo stato attuale.</p>
+  <dl class="message-properties">
+    <dt>on, 1</dt>
+    <dd>acceso subito. Temporaneo: finisce al prossimo cambio del programma o allo scadere del timeout.</dd>
+    <dt>off, 0</dt>
+    <dd>spento subito, temporaneo allo stesso modo</dd>
+    <dt>toggle</dt>
+    <dd>il contrario dello stato attuale, temporaneo allo stesso modo</dd>
+    <dt>manual</dt>
+    <dd>il programma viene ignorato e l'uscita resta com'è fino ad <code>auto</code>.
+      <code>manual on</code> e <code>manual off</code> impostano anche lo stato.</dd>
+    <dt>auto, default</dt>
+    <dd>si torna al programma. Annulla <code>on</code>, <code>off</code>, <code>manual</code>,
+      <code>stop</code>, <code>quiet</code> e <code>timer</code>; gli override di orari e giorni restano.</dd>
+    <dt>stop</dt>
+    <dd>spento subito e fino ad <code>auto</code>. Niente più testi sull'uscita 3.</dd>
+    <dt>quiet</dt>
+    <dd>il programma continua, ma senza testi sull'uscita 3 e senza ripetizioni, fino ad <code>auto</code></dd>
+    <dt>sync</dt>
+    <dd>invia di nuovo lo stato attuale e nient'altro</dd>
+    <dt>timer N, timer N m</dt>
+    <dd>acceso per N secondi, o N minuti con <code>m</code>, poi si torna al programma.
+      <code>timer 0</code> lo annulla.</dd>
+    <dt>timeoff N, timeoff N m</dt>
+    <dd>spento per N secondi o minuti, poi si torna al programma</dd>
+    <dt>on_override T, off_override T</dt>
+    <dd>sostituisce l'ora di accensione o di spegnimento del primo periodo. T è <code>6:50</code>,
+      i minuti da mezzanotte (<code>410</code>) oppure <code>dawn</code>, <code>dusk</code>,
+      <code>solarnoon</code>, <code>sunrise</code>, <code>sunset</code>, <code>night</code>,
+      <code>nightend</code>, <code>moonrise</code>, <code>moonset</code>. I minuti possono superare
+      59: <code>6:70</code> vale 7:10. Senza T torna l'ora configurata.</dd>
+    <dt>on_offset_override N, off_offset_override N</dt>
+    <dd>sostituisce l'offset del primo periodo, in minuti. Senza N torna quello configurato.</dd>
+    <dt>weekdays_override D D ...</dt>
+    <dd>sostituisce i giorni della settimana: <code>weekdays_override mon wed fri</code>. Con uno
+      spazio e niente dopo, nessun giorno. Senza spazio e senza giorni tornano quelli configurati.</dd>
+    <dt>geo_override LON LAT</dt>
+    <dd>sostituisce il luogo per gli orari di sole e luna. Senza valori torna quello configurato.</dd>
+    <dt>away N, away N hrs, away N days</dt>
+    <dd>durante l'assenza esce il messaggio OFF al posto del messaggio ON. Lasciato come in
+      bigtimer, dove il conteggio è sbagliato: <code>away 10</code> dura circa 5 minuti, e con
+      <code>hrs</code> o <code>days</code> circa tanti minuti quanto il numero indicato.</dd>
+  </dl>
+  <p>Override, manuale e stop restano in memoria: dopo un riavvio o un deploy il nodo torna alla
+  sua configurazione.</p>
+  <p>Come in bigtimer, ogni messaggio in ingresso conta come un minuto per il timeout e come un
+  passo per un <code>timer</code> in corso.</p>
+
+  <h4>Un programma in un solo messaggio</h4>
+  <pre>msg.payload = {
+  command: "schedule",
+  on: "6:50",
+  off: "7:10",
+  days: ["mon", "wed", "fri"]
+}</pre>
+  <p><code>on</code> e <code>off</code> accettano gli stessi valori di <code>on_override</code>;
+  <code>days</code> è un elenco o una stringa come <code>"mon wed fri"</code>, e un elenco vuoto
+  significa nessun giorno. Una chiave assente non viene cambiata; <code>null</code> toglie
+  quell'override. Se un valore non è valido il comando è rifiutato per intero, con un errore.</p>
+
+  <h3>Stato sotto il nodo</h3>
+  <ul>
+    <li><b>verde</b> acceso, <b>blu</b> spento e in attesa del programma, con il tempo al prossimo cambio</li>
+    <li><b>rosso</b> spento da un comando manuale, oppure spento mentre è sospeso</li>
+    <li><b>nero</b> "No action today" o "STOPPED"</li>
+    <li>un <b>anello</b> al posto del punto: è in uso un override di orario, offset o giorni</li>
+  </ul>
+  <p>I testi di stato e i campi dei messaggi restano in inglese in ogni lingua, perché i flussi
+  possono leggerli.</p>
+
+  <h3>Differenze da bigtimer</h3>
+  <ul>
+    <li>I comandi di override che arrivano insieme sono applicati come uno solo, 0,1 s dopo
+      l'ultimo: un messaggio sulle uscite invece di uno per comando, e nessun ON di passaggio
+      mentre è nota solo la nuova ora di accensione.</li>
+    <li>Un periodo che passa la mezzanotte appartiene al giorno in cui inizia. bigtimer guarda il
+      giorno dell'ora attuale: salta l'OFF quando il giorno dopo non è selezionato e accende a
+      mezzanotte dopo un giorno non selezionato.</li>
+    <li>L'OFF che chiude un periodo viene sempre inviato, anche se nel frattempo il giorno è stato tolto.</li>
+    <li>Gli orari di sole e luna vengono da suncalc 2: circa un minuto prima rispetto a bigtimer.</li>
+  </ul>
+
+  <h3>Riferimenti</h3>
+  <ul>
+    <li>In Import &rarr; Examples ci sono cinque flussi per questo nodo.</li>
+    <li><a href="https://tech.scargill.net/big-timer/" target="_blank">Il BigTimer originale</a> di Peter Scargill.</li>
+  </ul>
+</script>

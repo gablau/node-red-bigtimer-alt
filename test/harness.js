@@ -64,6 +64,14 @@ function rng(seed) {
   };
 }
 
+// RED._ on the English message catalog, with the __name__ placeholders of Node-RED.
+const catalog = require('../locales/en-US/bigtimer-alt.json');
+function translate(key, values) {
+  const text = key.split('.').reduce((at, part) => (at == null ? at : at[part]), catalog);
+  if (typeof text !== 'string') return key;
+  return text.replace(/__(\w+?)__/g, (all, name) => (values && name in values ? values[name] : all));
+}
+
 const cache = new Map();
 function load(file) {
   file = path.resolve(file);
@@ -71,6 +79,7 @@ function load(file) {
     let Ctor = null;
     require(file)({
       nodes: { createNode() {}, registerType(t, f) { Ctor = f; } },
+      _: translate,
       httpAdmin: { get() {}, post() {} }, settings: {}, log: {}
     });
     Ctor.prototype = Object.assign(Object.create(EE.prototype), {

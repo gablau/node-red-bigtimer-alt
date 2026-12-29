@@ -41,6 +41,6 @@
     }
   },
   "scripts": {
-    "test": "node test/sim.js && node --test test/core.test.js test/sun.test.js && node test/parity.js"
+    "test": "node test/sim.js && node --test test/core.test.js test/sun.test.js test/i18n.test.js && node test/parity.js"
   }
 }
