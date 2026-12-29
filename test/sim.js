@@ -74,6 +74,10 @@ if (require.main === module) {
     list('mon1 12:05=0  tue2 23:50=1  wed3 00:10=0'));
   check('day removed during a period: OFF at once', S({}, MONDAY, DAY, { 5: boot, 420: ['weekdays_override tue'] }), list('mon1 00:05=0  mon1 06:50=1  mon1 07:00=0'));
 
+  check('override with a value that is not valid: refused, no ON', S({}, MONDAY, DAY, { 5: boot, 10: ['on_override abc', 'on_override -5', 'off_offset_override x'] }),
+    list('mon1 00:05=0  mon1 06:50=1  mon1 07:10=0'));
+  check('"timer" with a negative length: refused, no ON', S({}, MONDAY, DAY, { 5: boot, 10: ['timer -5'] }), list('mon1 00:05=0  mon1 06:50=1  mon1 07:10=0'));
+
   console.log('\n# The "schedule" command');
   const sched = (on, off, days) => ({ command: 'schedule', on, off, days });
   check('sets times and days together', S({}, MONDAY, 7*DAY, { 5: ['auto', sched('6:50', '7:10', ['mon', 'wed'])] }),

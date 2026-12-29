@@ -145,7 +145,8 @@
     },
     "errors": {
       "scheduleTime": "schedule: orario \"__key__\" non valido: __value__",
-      "scheduleDay": "schedule: giorno non valido: __days__"
+      "scheduleDay": "schedule: giorno non valido: __days__",
+      "value": "__command__: valore non valido: __value__"
     }
   }
 }

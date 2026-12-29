@@ -36,3 +36,4 @@ Defects of `bigtimer` that are not reproduced:
 - A brief ON, followed at once by an OFF, when the override commands were sent one after the other
 - No OFF at the end of a period that crosses midnight when the next day is not selected, and an ON at midnight after a day that is not selected
 - No OFF when the day is removed while the period is active
+- An override or timer command with a value that is not valid (`on_override abc`, a negative time, `timer -5`) switched the output on at the wrong time: it is now refused with an error and changes nothing

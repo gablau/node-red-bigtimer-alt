@@ -139,7 +139,8 @@
     },
     "errors": {
       "scheduleTime": "schedule: invalid \"__key__\" time: __value__",
-      "scheduleDay": "schedule: invalid day: __days__"
+      "scheduleDay": "schedule: invalid day: __days__",
+      "value": "__command__: invalid value: __value__"
     }
   }
 }

@@ -121,6 +121,8 @@ These last as long as Node-RED keeps running: after a restart or a deploy the no
 
 Commands from this table that arrive together are applied as one change, 0.1 seconds after the last one.
 
+A value that is not valid, such as `on_override abc`, a negative time or a `timer` with a negative length, is refused: the command changes nothing and an error appears in the debug sidebar.
+
 ### Everything in one message
 
 ```js
@@ -148,6 +150,7 @@ msg.payload = { command: "schedule", on: "6:50", off: "7:10", days: ["mon", "wed
 | `on_override`, `off_override`, `weekdays_override` sent one after the other | each command is evaluated alone: with the new start and the old end an ON can go out, followed at once by an OFF | evaluated once: one message, no ON in between |
 | Period that crosses midnight | the day of the current time counts: if the next day is excluded the OFF is not sent; if the day before was excluded it switches on anyway from midnight | the period belongs to the day it starts on |
 | Day removed while the period is active | the OFF is not sent | the OFF is sent |
+| Command with a value that is not valid, such as `on_override abc` | accepted: the start time is no longer a number and the output switches on at once, and again every midnight | refused with an error, nothing changes |
 | Sun and moon times | `suncalc` 1, worked out every minute | `suncalc` 2, worked out once a day: about one minute earlier, at most 4 at the latitude of Milan |
 | Setting times and days | three commands | also a single command |
 | Editor | one page, times in steps of 15 minutes, 48 rows of special days | four tabs, times to the minute, special days in lists that grow with "add" |

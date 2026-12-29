@@ -137,6 +137,8 @@
       where the count is wrong: <code>away 10</code> lasts about 5 minutes, and with
       <code>hrs</code> or <code>days</code> about as many minutes as the number given.</dd>
   </dl>
+  <p>A value that is not valid, such as a text where a time is expected, a negative time or a
+  negative length for a timer, is refused: the command changes nothing and the node reports an error.</p>
   <p>Overrides, manual and stop live in memory: after a restart or a deploy the node is back
   to its configuration.</p>
   <p>As in bigtimer, every incoming message counts as one minute for the timeout and as one
@@ -171,6 +173,8 @@
       day of the current time: it skips the OFF when the next day is not selected and it turns
       on at midnight after a day that is not selected.</li>
     <li>The OFF that closes a period is always sent, also when the day was removed meanwhile.</li>
+    <li>A command with a value that is not valid is refused. bigtimer accepts it, and a start
+      time that is not a number switches the output on at once.</li>
     <li>Sun and moon times come from suncalc 2: about one minute earlier than in bigtimer.</li>
   </ul>
 

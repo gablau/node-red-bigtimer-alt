@@ -49,6 +49,30 @@ test('schedule command: everything in one step, or nothing', () => {
   assert.strictEqual(out1(step(s, at(1, 9, 30))), '0');
 });
 
+test('a command with a value that is not valid is refused and changes nothing', () => {
+  const s = createState(config({ atstart: false }));
+  step(s, at(1, 9, 0));
+  step(s, at(1, 9, 1), 'on_override 10:00');
+  for (const command of ['on_override abc', 'on_override -5', 'off_override 7:x', 'on_offset_override x', 'geo_override a b',
+    'geo_override 9 200', 'timer -5', 'timeoff 1e308 m']) {
+    assert.throws(() => step(s, at(1, 9, 2), command), new RegExp('^Error: ' + command.split(' ')[0] + ': invalid value'), command);
+  }
+  assert.strictEqual(s.onOverride, 600);
+  assert.strictEqual(s.offOverride, -1);
+  assert.strictEqual(s.lonOverride, -1);
+  assert.strictEqual(s.precision, 0);
+  // what the original accepts stays: no value, minutes above 59, times past midnight, a negative offset
+  for (const command of ['on_override', 'on_override 6:70', 'off_override 1500', 'off_override dusk', 'on_offset_override -10', 'timer 0', 'timer 1.5']) {
+    assert.doesNotThrow(() => step(s, at(1, 9, 3), command), command);
+  }
+  assert.strictEqual(s.precision, 2);                              // 1.5 seconds rounded up: it can reach zero
+  // the error does not repeat a long or multi-line value as it is
+  assert.throws(() => step(s, at(1, 9, 4), { command: 'schedule', days: ['x\n' + 'y'.repeat(5000)] }), e => e.message.length < 120 && !e.message.includes('\n'));
+  // legacy mode takes anything, like the original
+  const old = createState(config({ atstart: false }), { legacy: true });
+  assert.doesNotThrow(() => step(old, at(1, 9, 0), 'on_override abc'));
+});
+
 test('a period across midnight belongs to the day it starts on', () => {
   const s = createState(config({ starttime: 1430, endtime: 10, atstart: false, tue: false }));
   step(s, at(1, 23, 0));

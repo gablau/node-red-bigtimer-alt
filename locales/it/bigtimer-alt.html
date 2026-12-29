@@ -139,6 +139,8 @@
       bigtimer, dove il conteggio è sbagliato: <code>away 10</code> dura circa 5 minuti, e con
       <code>hrs</code> o <code>days</code> circa tanti minuti quanto il numero indicato.</dd>
   </dl>
+  <p>Un valore non valido, come un testo dove serve un orario, un orario negativo o una durata
+  negativa per un timer, viene rifiutato: il comando non cambia nulla e il nodo segnala un errore.</p>
   <p>Override, manuale e stop restano in memoria: dopo un riavvio o un deploy il nodo torna alla
   sua configurazione.</p>
   <p>Come in bigtimer, ogni messaggio in ingresso conta come un minuto per il timeout e come un
@@ -175,6 +177,8 @@
       giorno dell'ora attuale: salta l'OFF quando il giorno dopo non è selezionato e accende a
       mezzanotte dopo un giorno non selezionato.</li>
     <li>L'OFF che chiude un periodo viene sempre inviato, anche se nel frattempo il giorno è stato tolto.</li>
+    <li>Un comando con un valore non valido viene rifiutato. bigtimer lo accetta, e un'ora di
+      accensione che non è un numero accende subito l'uscita.</li>
     <li>Gli orari di sole e luna vengono da suncalc 2: circa un minuto prima rispetto a bigtimer.</li>
   </ul>
 
